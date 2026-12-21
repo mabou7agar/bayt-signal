@@ -1,0 +1,12 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+pydantic-settings>=2.6.0
+firebase-admin>=6.6.0
+python-dotenv>=1.0.1
+PyYAML>=6.0.2
+qrcode>=8.2,<9
+
+# Raspberry Pi 2 GPIO support (uncomment or install via deploy/install_pi2.sh on Pi)
+# gpiozero>=2.0.1
+# RPi.GPIO>=0.7.1

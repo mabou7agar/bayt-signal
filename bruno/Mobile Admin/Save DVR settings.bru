@@ -1,0 +1,24 @@
+meta {
+  name: Save DVR settings
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{mobileAdminUrl}}/api/v1/dvr/config
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}
+
+body:json {
+  {
+    "cooldown_seconds": 8,
+    "bridge_enabled": true
+  }
+}

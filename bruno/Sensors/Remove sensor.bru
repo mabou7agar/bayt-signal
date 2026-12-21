@@ -1,0 +1,15 @@
+meta {
+  name: Remove sensor
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/sensors/{{sensorId}}
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Cancel setup QR
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/pairing/session
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}

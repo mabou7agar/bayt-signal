@@ -1,0 +1,25 @@
+meta {
+  name: Add relay output
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{mobileAdminUrl}}/api/v1/relays
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}
+
+body:json {
+  {
+    "name": "Workshop relay",
+    "pin": 12,
+    "active_low": true
+  }
+}

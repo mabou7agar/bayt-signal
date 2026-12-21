@@ -1,0 +1,17 @@
+# Example /etc/cloudflared/config.yml for Raspberry Pi 2 (local-managed tunnel)
+# Note: If you use a Dashboard-managed tunnel (recommended), you only need:
+#   sudo cloudflared service install <YOUR_TUNNEL_TOKEN>
+# and configure the Public Hostname -> http://127.0.0.1:8000 in Cloudflare Zero Trust Dashboard.
+
+tunnel: <YOUR-TUNNEL-UUID>
+credentials-file: /etc/cloudflared/<YOUR-TUNNEL-UUID>.json
+
+ingress:
+  - hostname: home-pi.yourdomain.com
+    service: http://127.0.0.1:8000
+    originRequest:
+      noTLSVerify: false
+      connectTimeout: 10s
+      # Required so WebSocket (/ws) connections stay open smoothly
+      httpHostHeader: home-pi.yourdomain.com
+  - service: http_status:404

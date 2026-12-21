@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Father System Home HDMI Kiosk
+Comment=Full-screen 4-Relay, Sensor, and Alarm Control Console on Raspberry Pi 2 HDMI
+Exec=/opt/father-home/pi-server/deploy/start_kiosk.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true

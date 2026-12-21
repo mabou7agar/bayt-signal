@@ -1,0 +1,17 @@
+meta {
+  name: List phones
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{mobileAdminUrl}}/api/v1/pairing/devices
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}

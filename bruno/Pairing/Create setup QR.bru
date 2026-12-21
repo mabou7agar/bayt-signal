@@ -1,0 +1,26 @@
+meta {
+  name: Create setup QR
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/pairing/session
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "label": "Guest phone",
+    "access": {
+      "role": "view_only",
+      "relay_ids": [],
+      "sensor_ids": []
+    }
+  }
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}

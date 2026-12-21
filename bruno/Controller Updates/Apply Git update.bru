@@ -1,0 +1,15 @@
+meta {
+  name: Apply Git update
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/system/update/apply
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}

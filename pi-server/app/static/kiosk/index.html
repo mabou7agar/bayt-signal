@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>إشارة البيت — لوحة التحكم</title>
+  <style>
+    kbd, input[type="url"], input[dir="ltr"] { direction: ltr; }
+
+    :root {
+      color-scheme: dark;
+      --bg: #0d141c;
+      --surface: #17242f;
+      --surface-2: #20313f;
+      --surface-hover: #293b49;
+      --border: #354a59;
+      --line: #2b3c48;
+      --text: #edf5fa;
+      --muted: #acbfcd;
+      --cyan: #66d4fa;
+      --green: #75e1b5;
+      --red: #ff9295;
+      --amber: #f6c675;
+      --radius: 14px;
+      font: 400 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-block-size: 100vh; background: var(--bg); color: var(--text); }
+    body.has-dialog { overflow: hidden; }
+    ::selection { background: #35647b; color: #fff; }
+    :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    h1, h2, h3, p { margin: 0; }
+    button, input, select { font: inherit; }
+    button, label[for] { touch-action: manipulation; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .6; }
+    .icon { inline-size: 1.2em; block-size: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-library, .visually-hidden {
+      position: absolute; inline-size: 1px; block-size: 1px; padding: 0;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    .skip-link { position: fixed; inset-block-start: 12px; inset-inline-start: 12px; z-index: 10; }
+    .skip-link:not(:focus) { clip-path: inset(50%); }
+
+    .app {
+      max-inline-size: 1696px;
+      min-block-size: 100vh;
+      margin-inline: auto;
+      padding: 32px 42px 44px;
+    }
+
+    .topbar, .brand, .topbar-right, .clock-box { display: flex; align-items: center; }
+    .topbar { justify-content: space-between; gap: 24px; padding-block-end: 22px; border-block-end: 1px solid var(--line); }
+    .brand { gap: 15px; min-inline-size: 0; }
+    .brand-icon {
+      display: block; flex: none; inline-size: 52px; block-size: 52px;
+      border: 1px solid var(--border); border-radius: 13px;
+    }
+    .brand h1 { font-size: 1.85rem; font-weight: 740; line-height: 1.12; letter-spacing: -.025em; }
+    .brand small { display: block; color: var(--muted); margin-block-start: 4px; font-size: .87rem; }
+    .topbar-right { gap: 11px; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: inherit; }
+    .clock-box { flex-direction: column; align-items: flex-end; min-inline-size: 106px; margin-inline-end: 5px; }
+    .clock-time { font-size: 1.45rem; font-weight: 720; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+    .clock-date { color: var(--muted); font-size: .78rem; margin-block-start: 4px; white-space: nowrap; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; min-block-size: 36px;
+      background: var(--surface-2); border-radius: 99px; color: var(--muted);
+      font-size: .86rem; font-weight: 680; white-space: nowrap;
+    }
+    .dot { inline-size: 8px; block-size: 8px; flex: none; border-radius: 100%; background: currentColor; }
+    .status-pill.online, .tag-green { background: #1c3c37; color: var(--green); }
+    .status-pill.warn, .tag-amber { background: #483820; color: var(--amber); }
+    .status-pill.offline, .tag-red { background: #442c36; color: var(--red); }
+
+    .btn, .icon-btn, .rename-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-block-size: 44px; border: 1px solid transparent; border-radius: 9px;
+      padding: 9px 14px; color: var(--text); font-size: .95rem; font-weight: 680;
+      text-align: center; line-height: 1.2; text-decoration: none;
+      transition: background-color .16s ease, border-color .16s ease;
+    }
+    .icon-btn, .btn-ghost, .rename-btn { background: var(--surface-2); border-color: var(--border); }
+    .icon-btn:hover, .btn-ghost:hover, .rename-btn:hover { background: var(--surface-hover); border-color: #547283; }
+    .icon-btn:active, .btn-ghost:active, .rename-btn:active { background: #304659; }
+    .icon-only, .rename-btn { min-inline-size: 44px; padding-inline: 9px; }
+    .btn-cyan { background: var(--cyan); color: #0b2531; }
+    .btn-cyan:hover { background: #94e4ff; }
+    .btn-cyan:active { background: #40bee9; }
+    .btn-red { background: #ff9b9e; color: #35171d; }
+    .btn-red:hover { background: #ffb9ba; }
+    .btn-red:active { background: #ed8188; }
+    .btn-red-soft { background: #422b34; color: #ffb1b2; border-color: #794753; }
+    .btn-red-soft:hover { background: #55313b; }
+    .btn-red-soft:active { background: #663c47; }
+    .btn-amber-outline { background: #463820; border-color: #8a6e39; color: #ffdb9f; }
+    .btn-amber-outline:hover { background: #564625; }
+    .btn-green { background: var(--green); color: #122b24; }
+    .btn-green:hover { background: #a2ebcf; }
+
+    .layout { display: grid; gap: 23px; margin-block-start: 23px; }
+    .alarm-banner {
+      padding: 23px 25px; border: 1px solid #375267; border-radius: var(--radius); background: #192e3e;
+    }
+    .alarm-banner.triggered { background: #41262e; border-color: #94535e; }
+    .alarm-banner.snoozed { background: #352e20; border-color: #796442; }
+    .alarm-head, .alarm-info { display: flex; align-items: center; gap: 17px; }
+    .alarm-head { justify-content: space-between; }
+    .alarm-info { min-inline-size: 0; }
+    .alarm-badge {
+      display: grid; place-items: center; flex: none; inline-size: 58px; block-size: 58px;
+      border-radius: 14px; border: 1px solid #3d6d70; background: #244649; color: #9de8cb;
+    }
+    .alarm-badge .icon { inline-size: 31px; block-size: 31px; }
+    .alarm-banner.triggered .alarm-badge { background: #5a323d; color: #ffc2c3; border-color: #98545c; }
+    .alarm-banner.snoozed .alarm-badge { background: #4d3f25; color: #ffe0a7; border-color: #897047; }
+    .alarm-title { font-size: 2.15rem; font-weight: 750; letter-spacing: -.025em; line-height: 1.12; overflow-wrap: anywhere; }
+    .alarm-sub { color: #bacdd8; margin-block-start: 5px; overflow-wrap: anywhere; }
+    .alarm-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 17px; }
+    .alarm-snooze-options { margin-block-start: 12px; }
+    .alarm-snooze-options summary { inline-size: fit-content; padding: 7px 0; cursor: pointer; font-weight: 680; }
+    #alarm-head-actions .btn, #alarm-head-actions .icon-btn { min-block-size: 48px; }
+
+    .dashboard-grid {
+      display: grid; align-items: start; gap: 20px 22px;
+      grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr);
+    }
+    .panel {
+      min-inline-size: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    }
+    .panel-heading {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 11px 21px; min-block-size: 76px; border-block-end: 1px solid var(--line);
+    }
+    .panel-heading h2 { font-size: 1.32rem; font-weight: 730; letter-spacing: -.015em; }
+    .panel-detail { color: var(--muted); font-size: .86rem; white-space: nowrap; }
+    .panel-body { min-block-size: 0; }
+    .monitor-panel .panel-body, .activity-panel .panel-body { max-block-size: 390px; overflow: auto; scrollbar-color: #526c80 #17242f; }
+    .tabs { display: flex; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 10px; background: #101c26; }
+    .tab-btn {
+      min-block-size: 44px; min-inline-size: 78px; padding: 7px 12px;
+      background: transparent; border: 1px solid transparent; border-radius: 7px;
+      color: var(--muted); font-size: .91rem; font-weight: 680; white-space: nowrap;
+    }
+    .tab-btn:hover { background: #213340; color: var(--text); }
+    .tab-btn.active { background: #263d4b; border-color: #416076; color: #a1e5ff; }
+    .sensor-item, .event-item { border-block-end: 1px solid var(--line); }
+    .sensor-item:last-child, .event-item:last-child { border-block-end: 0; }
+    .sensor-item { padding: 13px 21px; }
+    .sensor-item.triggered { background: #392830; }
+    .sensor-top, .sensor-state, .item-actions { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
+    .sensor-top { justify-content: space-between; }
+    .sensor-reading .sensor-top {
+      display: grid; grid-template-columns: minmax(0, 1fr) 110px 130px;
+    }
+    .sensor-state { justify-content: flex-end; }
+    .sensor-info { min-inline-size: 0; }
+    .sensor-name, .relay-name, .event-details { overflow-wrap: anywhere; }
+    .sensor-name { font-size: 1.25rem; font-weight: 710; }
+    .sensor-meta, .relay-meta, .event-meta, .aux-sub { color: var(--muted); font-size: .86rem; margin-block-start: 2px; overflow-wrap: anywhere; }
+    .sensor-state { flex: none; }
+    .sensor-state .arm-label { min-inline-size: 68px; text-align: end; color: var(--muted); font-size: .88rem; }
+    .sensor-state .arm-label.armed { color: var(--green); }
+    .sensor-status .tag { font-size: .93rem; }
+    .item-actions { flex-wrap: wrap; }
+    .sensor-item > .btn { margin-block-start: 10px; }
+    .empty-state { padding: 27px 21px; color: var(--muted); }
+    .empty-state strong { display: block; color: var(--text); margin-block-end: 3px; }
+    .recording-summary { background: #1b2d3b; }
+    .recording-summary .item-actions { margin-block-start: 10px; }
+    .dvr-alert-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+
+    .activity-list { list-style: none; padding: 0; margin: 0; }
+    .event-item {
+      display: grid; grid-template-columns: 76px 12px minmax(0, 1fr);
+      column-gap: 11px; padding: 15px 21px;
+    }
+    .event-time { color: #c0d1de; font-size: .95rem; font-variant-numeric: tabular-nums; padding-block-start: 2px; white-space: nowrap; }
+    .event-time small { display: block; font-size: .74rem; color: var(--muted); }
+    .event-node { position: relative; inline-size: 9px; block-size: 9px; margin-block-start: 7px; border-radius: 50%; background: #88afc7; }
+    .event-node::after {
+      content: ""; position: absolute; inset-block-start: 12px; inset-inline-start: 4px;
+      inline-size: 1px; block-size: 21px; background: #4a6576;
+    }
+    .event-item:last-child .event-node::after { display: none; }
+    .event-item[data-category="alarm"] .event-node { background: var(--red); }
+    .event-item[data-category="sensor"] .event-node { background: var(--green); }
+    .event-item[data-category="relay"] .event-node { background: var(--cyan); }
+    .event-details { font-size: 1.1rem; font-weight: 620; }
+    .event-original summary { cursor: pointer; }
+    .event-original p { color: var(--muted); margin-block: 5px; overflow-wrap: anywhere; }
+    .event-meta { text-transform: capitalize; }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px; max-inline-size: 100%;
+      padding: 3px 8px; border-radius: 6px; font-size: .78rem; font-weight: 710; line-height: 1.35;
+    }
+    .tag-cyan { color: #a6e6fa; background: #233c4c; }
+    .tag-neutral { color: #c4d2dc; background: #293945; }
+
+    .switch {
+      position: relative; flex: none; inline-size: 49px; min-block-size: 44px; padding: 0;
+      background: transparent; border: 0; border-radius: 9px; pointer-events: auto;
+    }
+    .switch::before, .switch::after { content: ""; position: absolute; }
+    .switch::before { inset-inline: 3px; inset-block: 10px; border-radius: 99px; background: #394e5f; border: 1px solid #647b8d; }
+    .switch::after {
+      inset-inline-start: 7px; inset-block-start: 14px; inline-size: 16px; block-size: 16px;
+      border-radius: 50%; background: #edf5fa; transition: inset-inline-start .15s ease;
+    }
+    .switch.checked::before { background: #50bf97; border-color: #8ae2c1; }
+    .switch.red.checked::before { background: #dc777e; border-color: #ffadae; }
+    .switch.cyan.checked::before { background: #419abe; border-color: #72d6f7; }
+    .switch.checked::after { inset-inline-start: 25px; background: #17242f; }
+    .switch:hover::before { border-color: #d3e1ea; }
+
+    .relay-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 15px; }
+    .relay-card {
+      position: relative; min-inline-size: 0; border: 1px solid var(--border);
+      background: #1c2c38; border-radius: 11px;
+    }
+    .relay-card.on { background: #1e3537; border-color: #478474; }
+    .relay-card.alarm-relay.on { background: #3e2a33; border-color: #90545f; }
+    .relay-card:hover { border-color: #76a3ba; }
+    .relay-control {
+      display: block; inline-size: 100%; min-block-size: 124px; padding: 12px 13px;
+      border: 0; border-radius: inherit; background: transparent; color: var(--text); text-align: start;
+    }
+    .relay-control:active { background: var(--surface-hover); }
+    .relay-card .rename-btn {
+      position: absolute; inset-inline-end: 4px; inset-block-start: 4px;
+      border-color: transparent; background: transparent; color: #bacbd6;
+    }
+    .relay-card .rename-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .relay-icon { display: inline-flex; color: #9dc6d8; vertical-align: middle; }
+    .relay-control .relay-icon { min-block-size: 30px; }
+    .relay-icon .icon { inline-size: 23px; block-size: 23px; }
+    .relay-card.on .relay-icon { color: var(--green); }
+    .relay-card.alarm-relay .relay-icon { color: var(--red); }
+    .relay-name { display: block; font-weight: 700; margin-block-start: 5px; text-align: match-parent; }
+    .relay-meta { display: block; }
+    .relay-state { display: inline-block; margin-block-start: 5px; }
+    .aux-row { display: flex; gap: 11px; justify-content: space-between; align-items: center; padding: 14px 21px 5px; }
+    .aux-info { display: flex; align-items: center; gap: 11px; min-inline-size: 0; }
+    .aux-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 21px 17px; }
+    .aux-controls input { min-inline-size: 85px; flex: 1; block-size: 44px; accent-color: var(--cyan); }
+    .aux-controls output { color: var(--muted); font-variant-numeric: tabular-nums; min-inline-size: 35px; }
+
+    .action-notice {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      background: #422b34; color: #ffd1d2; border: 1px solid #794753; border-radius: 10px;
+      padding: 8px 11px 8px 15px; overflow-wrap: anywhere;
+    }
+    .action-notice[data-kind="success"] { background: #204239; color: #c1f4df; border-color: #44796c; }
+    .alarm-overlay, .modal-backdrop, .wizard-backdrop, .shortcuts-backdrop {
+      display: none; position: fixed; inset: 0; padding: 16px; overflow: auto;
+      background: rgba(5, 12, 19, .83);
+    }
+    .alarm-overlay.visible, .modal-backdrop.visible, .wizard-backdrop.visible, .shortcuts-backdrop.visible { display: grid; place-items: center; }
+    .wizard-backdrop { z-index: 20; }
+    .shortcuts-backdrop { z-index: 25; }
+    .modal-backdrop { z-index: 30; }
+    .pairing-qr {
+      display: block;
+      width: min(100%, 26rem);
+      margin: 1rem auto;
+      aspect-ratio: 1;
+      background: #fff;
+      image-rendering: pixelated;
+    }
+    #btn-pair[hidden], .pairing-qr[hidden] { display: none; }
+    #pairing-backdrop .modal-actions { flex-wrap: wrap; }
+    .modal.paired-dialog {
+      inline-size: min(100%, 760px); max-block-size: calc(100vh - 32px);
+      max-block-size: calc(100dvh - 32px); overflow: auto;
+    }
+    .paired-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 20px; margin-block: 12px; }
+    .paired-fields label { display: block; }
+    .paired-fields input:not([type="checkbox"]), .paired-fields select, #paired-phone { inline-size: 100%; }
+    .paired-fields select, #paired-phone { min-block-size: 42px; padding-inline: 8px; }
+    .paired-fields .field { margin-block: 10px; }
+    .paired-options {
+      display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 8px;
+      padding: 8px 12px; margin-block: 10px; max-block-size: 235px; overflow: auto;
+    }
+    .paired-options label { display: flex; align-items: center; min-block-size: 32px; gap: 9px; overflow-wrap: anywhere; }
+    .paired-options input { inline-size: 19px; block-size: 19px; flex: none; }
+    .paired-dialog .modal-actions { flex-wrap: wrap; }
+    @media (max-width: 650px) { .paired-layout { grid-template-columns: minmax(0, 1fr); } }
+    .alarm-overlay { z-index: 40; background: #211820; }
+    .alarm-content {
+      inline-size: min(100%, 710px); padding: 32px; overflow: auto;
+      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px);
+      border: 1px solid #89505b; border-radius: var(--radius); background: #38232d;
+    }
+    .overlay-head, .wizard-header, .wizard-footer, .modal-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .overlay-symbol {
+      display: inline-grid; place-items: center; inline-size: 54px; block-size: 54px;
+      border-radius: 12px; background: #563039; color: #ffb9b9;
+    }
+    .overlay-symbol .icon { inline-size: 30px; block-size: 30px; }
+    .overlay-title { font-size: 2.35rem; line-height: 1.1; margin-block: 20px 6px; letter-spacing: -.025em; }
+    .overlay-msg { font-size: 1.22rem; overflow-wrap: anywhere; }
+    .overlay-source { font-size: .93rem; color: #d1bac4; margin-block: 8px 23px; overflow-wrap: anywhere; }
+    .overlay-snooze-label { font-size: .95rem; color: #e5d0d5; }
+    .snooze-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 9px 12px; }
+    .snooze-custom { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; margin-block-end: 15px; }
+    .snooze-custom input { max-inline-size: 150px; }
+    .overlay-dismiss-btn { inline-size: 100%; min-block-size: 50px; }
+    .overlay-error { margin-block: 0 13px; color: #ffc9c9; }
+
+    .modal, .wizard {
+      inline-size: min(100%, 990px); background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); min-inline-size: 0;
+    }
+    .wizard {
+      display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto;
+      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px);
+    }
+    .modal { inline-size: min(100%, 490px); padding: 25px; }
+    .modal h2, .wizard-header h2 { font-size: 1.54rem; letter-spacing: -.018em; }
+    .modal p, .wizard-header p { color: var(--muted); font-size: .93rem; margin-block-start: 4px; }
+    .modal .field { margin-block: 18px; }
+    .modal-actions { justify-content: flex-end; gap: 9px; }
+    .board-reference {
+      inline-size: min(100%, 1480px); padding: 0; display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px);
+    }
+    .board-header {
+      padding: 16px 22px; flex-wrap: wrap; border-block-end: 1px solid var(--line);
+    }
+    .board-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .board-content {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, .35fr);
+      gap: 18px; align-items: start; overflow: auto; padding: 18px;
+    }
+    .board-diagram {
+      max-block-size: 72vh; max-block-size: 72dvh;
+      overflow: auto; background: #fff; border-radius: 8px;
+    }
+    .board-diagram img { display: block; inline-size: 100%; block-size: auto; }
+    .board-diagram[data-zoomed="true"] img { inline-size: max(100%, 2064px); }
+    .board-pins { inline-size: 100%; margin-block-start: 12px; border-collapse: collapse; }
+    .board-pins th, .board-pins td {
+      border-block-end: 1px solid var(--line); padding: 8px 6px; text-align: start;
+    }
+    .board-pins tbody th { font-weight: 620; overflow-wrap: anywhere; }
+    .board-pins small { display: block; color: var(--muted); font-weight: 400; }
+    .board-pins td { font-variant-numeric: tabular-nums; }
+    @media (max-width: 900px) {
+      .board-content { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 690px) {
+      #btn-board span { display: none; }
+    }
+    .shortcuts-dialog {
+      padding: 0; display: grid; grid-template-rows: auto minmax(0, 1fr);
+      max-block-size: calc(100vh - 32px); max-block-size: calc(100dvh - 32px);
+    }
+    .shortcuts-header { padding: 17px 21px; border-block-end: 1px solid var(--line); }
+    .shortcuts-body { padding: 16px 21px 21px; overflow: auto; }
+    .shortcuts-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px 14px; margin: 14px 0 0; }
+    .shortcuts-list dd { margin: 0; text-align: end; }
+    kbd {
+      display: inline-block; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px;
+      background: var(--surface-2); color: var(--text); font: 680 .88rem/1.4 system-ui, sans-serif; white-space: nowrap;
+    }
+    .wizard-header { padding: 21px 23px 17px; align-items: flex-start; }
+    .wizard-steps {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid var(--line);
+      background: #111d27; padding: 7px 17px; gap: 5px;
+    }
+    .wstep {
+      min-block-size: 44px; padding: 6px 7px; color: var(--muted); background: transparent;
+      border: 1px solid transparent; border-radius: 8px; font-size: .92rem; font-weight: 680;
+    }
+    .wstep:hover { color: var(--text); background: var(--surface-2); }
+    .wstep.active { color: #b4edff; border-color: #4c6c80; background: #233a4a; }
+    .wizard-body { padding: 20px 23px; overflow: auto; scrollbar-color: #526c80 #17242f; min-block-size: 0; }
+    .wizard-footer { padding: 13px 23px; border-block-start: 1px solid var(--line); }
+    .wizard-footer > div { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wizard-footer-actions { justify-content: flex-end; }
+    .wizard-pane { flex-direction: column; gap: 16px; }
+    .dvr-fields { display: grid; gap: 16px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+    #dvr-save-status[data-kind="error"] { color: var(--red); }
+    #dvr-save-status[data-kind="success"] { color: var(--green); }
+    .pane-heading { font-size: 1.1rem; font-weight: 720; }
+    .pane-note { color: var(--muted); font-size: .91rem; }
+    .wrap-content { overflow-wrap: anywhere; }
+    .split-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+    .form-grid, .iface-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .iface-card, .dvr-ch-card { padding: 13px; background: #1c2d3a; border: 1px solid var(--border); border-radius: 11px; min-inline-size: 0; }
+    .iface-card.online { border-color: #44796c; }
+    .iface-card strong, .dvr-ch-card strong { overflow-wrap: anywhere; }
+    .field { min-inline-size: 0; }
+    .field label { display: block; color: #d1dfe8; font-size: .88rem; font-weight: 680; line-height: 1.3; margin-block-end: 6px; }
+    .field input:not([type="checkbox"]), .field select {
+      display: block; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding: 8px 10px;
+      border-radius: 8px; border: 1px solid #516b7c; color: var(--text); background: #101d28;
+    }
+    .field input::placeholder { color: #9fb4c4; }
+    input, textarea { caret-color: var(--cyan); }
+    input[type="checkbox"] { accent-color: var(--cyan); flex: none; }
+    .dvr-ch-row, .dvr-rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .dvr-ch-row { margin-block-start: 9px; }
+    .dvr-rule-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: 10px; }
+    .option-card { display: flex; align-items: flex-start; gap: 11px; padding: 12px; background: #203340; border: 1px solid var(--border); border-radius: 10px; }
+    .option-card input { inline-size: 20px; block-size: 20px; }
+    .option-card small { display: block; color: var(--muted); margin-block-start: 3px; }
+    .wifi-list { display: grid; gap: 8px; max-block-size: 180px; overflow: auto; }
+    .wifi-row {
+      display: flex; justify-content: space-between; gap: 12px; inline-size: 100%; min-block-size: 44px;
+      padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface-2); color: var(--text); text-align: start; overflow-wrap: anywhere;
+    }
+    .wifi-row:hover, .wifi-row.selected { background: #284457; border-color: #71bbd4; }
+    .wiz-msg { display: none; padding: 9px 12px; border-radius: 9px; margin-block-end: 14px; overflow-wrap: anywhere; }
+    .wiz-msg.ok { display: block; background: #204239; color: #c1f4df; }
+    .wiz-msg.err { display: block; background: #472e39; color: #ffd0d2; }
+    .upload-control { position: relative; cursor: pointer; }
+    .upload-control:focus-within { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    .upload-control input { position: absolute; inset: 0; inline-size: 100%; opacity: 0; cursor: pointer; }
+
+    @media (max-width: 1440px) {
+      .app { padding-inline: 29px; }
+      .dashboard-grid { grid-template-columns: minmax(0, 1.47fr) minmax(0, 1fr); gap: 18px; }
+      .relay-control { min-block-size: 110px; }
+    }
+
+    @media (max-width: 1150px) {
+      .relay-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .relay-control { min-block-size: 100px; }
+    }
+
+    @media (max-width: 900px) {
+      .app { padding: 22px 22px 30px; }
+      .topbar, .topbar-right { flex-wrap: wrap; }
+      .clock-box { align-items: flex-start; min-inline-size: 96px; }
+      .dashboard-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .panel-heading { padding-inline: 14px; gap: 8px; }
+      .sensor-item, .event-item { padding-inline: 14px; }
+      .sensor-state .arm-label { min-inline-size: 0; }
+      .sensor-reading .sensor-top { grid-template-columns: minmax(0, 1fr) auto auto; }
+      .dvr-rule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 690px) {
+      .app { padding: 17px 15px 26px; }
+      .brand h1 { font-size: 1.43rem; }
+      .brand-icon { inline-size: 46px; block-size: 46px; }
+      .topbar { gap: 14px; padding-block-end: 16px; }
+      .topbar-right { inline-size: 100%; gap: 8px; }
+      .topbar-right .icon-only { min-inline-size: 44px; }
+      .topbar-actions { margin-inline-start: auto; }
+      #btn-setup .icon { display: none; }
+      #btn-setup { padding-inline: 10px; }
+      .clock-box { min-inline-size: 78px; }
+      .clock-time { font-size: 1.2rem; }
+      .clock-date { font-size: .7rem; }
+      .layout { margin-block-start: 16px; gap: 16px; }
+      .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .alarm-head { align-items: flex-start; flex-wrap: wrap; }
+      .alarm-banner { padding: 16px; }
+      .alarm-title { font-size: 1.65rem; }
+      .alarm-badge { inline-size: 48px; block-size: 48px; }
+      .alarm-info { gap: 12px; }
+      .alarm-sub { font-size: .94rem; }
+      .monitor-panel .panel-body { max-block-size: none; }
+      .monitor-panel .panel-heading { flex-wrap: wrap; }
+      .tabs { max-inline-size: 100%; }
+      .tab-btn { min-inline-size: 0; white-space: normal; }
+      .monitor-panel .panel-body[data-view="dvr"], .activity-panel .panel-body { max-block-size: 350px; }
+      .sensor-name { font-size: 1.08rem; }
+      .relay-grid { padding: 9px; gap: 8px; }
+      .relay-control { padding-inline-start: 9px; }
+      .wizard-header, .wizard-body, .wizard-footer { padding-inline: 14px; }
+      .wizard-footer, .wizard-header { gap: 8px; }
+      .wizard-footer { flex-wrap: wrap; }
+      .wizard-steps { padding-inline: 7px; }
+      .wstep { font-size: .78rem; padding-inline: 3px; overflow-wrap: anywhere; }
+      .form-grid, .iface-grid, .dvr-ch-row { grid-template-columns: 1fr; }
+      .alarm-content { padding: 21px; }
+      .overlay-title { font-size: 1.8rem; }
+    }
+
+    @media (max-width: 420px) {
+      .sensor-reading { padding-block: 10px; }
+      .sensor-reading .sensor-top { grid-template-columns: max-content minmax(0, 1fr) auto; gap: 3px 8px; }
+      .sensor-reading .sensor-info { display: contents; }
+      .sensor-reading .sensor-name { grid-column: 1 / 3; }
+      .sensor-reading .sensor-meta { grid-column: 1; grid-row: 2; }
+      .sensor-status { grid-column: 2; grid-row: 2; }
+      .sensor-state { grid-column: 3; grid-row: 1 / 3; }
+      .sensor-state .arm-label { font-size: .8rem; }
+      .sensor-status .tag { font-size: .8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="icon-key" viewBox="0 0 24 24"><circle cx="8" cy="9" r="4"/><path d="m11 12 8 8m-2-2 3-3m-6 0 2-2"/></symbol>
+    <symbol id="icon-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m4 0h1m5 0h1M6 13h1m4 0h1m5 0h1m-9 3h6"/></symbol>
+    <symbol id="icon-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><path d="M13 13h4v4h4v4h-4m-4 0h1m7-8v1"/></symbol>
+    <symbol id="icon-board" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><rect x="8" y="9" width="5" height="6" rx="1"/><path d="M16 8v1m0 3v1m0 3v1M7 2v3m5-3v3m5-3v3M7 19v3m5-3v3m5-3v3"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s7-4 7-10V5l-7-3-7 3v7c0 6 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-alarm" viewBox="0 0 24 24"><path d="M4 18h16l-2-3V9A6 6 0 0 0 6 9v6zm6 3h4M12 2v1"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-power" viewBox="0 0 24 24"><path d="M12 2v9M6 5a9 9 0 1 0 12 0"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m5 15-1 5 5-1L20 8l-4-4L5 15zm8-8 4 4"/></symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <a class="btn btn-cyan skip-link" id="skip-to-console" href="#console" tabindex="0">Skip to console controls</a>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-icon" alt="" width="120" height="120" src="data:image/webp;base64,UklGRtAGAABXRUJQVlA4IMQGAAAQJgCdASp4AHgAPh0OhkIhBGKrTwQAcSgDWaUF+gaX5x/8fPy76HjXfuv+4XHRmJ6OPoH5Qf4D///Db+ifjp8gPMA/QD+u/03+k/6j+ncID+Y/zz/vf4b3Vf4x/pv7H7gPQA/lX9F6xD9gPYU/bD0l/+5/qfgk/YH9nPgO/VX/gfn/onn8U6rnJ6+uucQ+sv3D8dPy0/EnMq+QX+7fkx+UeY6/zn2n+QBxmv+hyHP/J/wH5Ve2X8j/uP/O9wT+Qf0v/N/2n94fgr9dP7Y+xn+rhD+YNuqrqzWh4W1VKKMXjzRHjRDamZXKeEzTTFE3ZAZQg5U4vcfbDgqLyOEytHUGeEEcK7Wi9tB+XjwweX+ItiBdhoZgx8dH3O5SFHbwHlKnFpIcVUx+aqGtwK7OrnDXDDbqq8ny6KMAAP7+9d1rpNu0hAw5WcsAAADpw8WC5zp4kps21RkibqlZ8+v9jdEVnDywq34I+V92xbftgfEQ4SelQeBnqxQqPFplGIlArXaJIF9F6YPtdBSKYP0/w1xYOtcyQD3xqTiAQDLeLlbDD6H+vkk8imkKxHJbYv+xB41Y4wnCTEMfCDhGnAjC0grSwf40vvpLLkjlLaEgpfRSAlUjIX/6lcvrvcPlbW/sx34ZcCpxP/v9WG3hFEBhOkbbkC3sQotxSCTAj46vhkheBno2tuG7GGz+jp6I7YBgE8igzaLAfn9s8ocYpfNvFMgp/+JmK25SeLUo/3bwVOmtk6K74TYXPcaUJB1SnII4E2FbX/kkmjKXoh7+vxTZ2T1YPxTLUJ4of0QWjZeWPGGqjDZsLeRgUz0LOyEPydUs4In+6SBrp7Xdzs6WmIVX3xBt7xdF2GftzydsWgfzjUkYskZhwxTutnukjjMTF2LqQ35zO2Ju9GP0FFhN98OGVhz/Op88SmkV94VlpJg0D80f3tCSufGEMZhxptxo216jPEWdgV4clkir70CUl6BbvSFPOgXfwIHWQ9RlM8ycb++6TAUwDOByV9UwIWegSITbuK2TPkWcRY+th7t21YIEXBI8vgvgdKmY1kUvhU9gtvmM//q6HB0K7CHQEmEj9inSxb/V1osdPyRIrzH6GH2ErjNxc/NHd6WPKQvFXHhrOjXhJqZoGEBatNyjAl3DqfQxNCIrzl+X7ocjsxup/AHwD5RWj6ziynQoOl6mnVkGXnfLsc9+24E9XdP5ndgzkh9QYvx3+F8SN67DTfvSMLeUHXybAs1PvfWRljdRKyyv238B+496nik9GwduBL+81eCyVKlCcOFQh5rAyl+H4I2HfQw2BTtYfgCkB0CKOQFClEa/phCL8/jE9sZ3AOwthubg6J6moDZ/b950nQyAqLEsTehdDn6gn6HQHv3///R59WsroICt9wUxh8gbHZx780Bk939DT36SyeUK5MNHXCP+BP967KMjWt7M2mMCrOIROdfhZd67fUSUyxuzUy3Y4TyacvW8swh+FjsOIvWUmEg4p0eZHFT//l2IqLB4DmSSjehN0t3zb/t3X2/LqyLUq6TEvEnpkn8oZWZ95/MBeuTlIM5JKs0W2l+fbbG9rAykx/0/9X9yniuBwZt/8Yv/60XPZfr8RFwMV3lJF1tOG1Z3onAgSJK/wuCfjLBCpQsHNPHYBgrnHb55z9+huIuePoZ9P0Sgq6EByXKPY3BfBFEGIxCKFidZA52eJBoj7tVRlOQQj2uBshmPDqtvMB6VUYEH2cdgevm4kbMv7PV1CUtTGVolNBbQx3XLTT4WtZDfmv5jD77pFhIVMvdQbrzE1Wrogtp4DElMZM53q4o3dQ+nPfysQ2+d+7uK9xcsZf77WB+oBORbFrYEuDzh4jg9AMlao7PCWTdl12Yl8bZ6o0DxZsDU724Q6JdBM9MG9mqbOmyI1krTyIAdLP9U+vwxB0Pvnu0t5qBAC9lzPPTPvQoIS1qFSSu8c9QvN+FCzNBvBtYb54BWn5Eprf/0qp1+fHatYt/LguqxnN/7dFwQFC3mFoiEGXT7mK9GpdNp4u09Z9JH3oEFJVW5iQRVP6Rycre5Tcje2ASX+9pXdV4oqlSVxggeesxtCjzY6iPQEe2UxGhpwFqUs5OslJkNt2UVZze3hwuCUSGSMGr4d/Zo16iakeL6sLxCwBPNsz/NK49j5Aqt0NU7V8wV+DywmIifakI4tqsMCrCopSjkaVEriVsYNN3iAuJxL96O4J9yp98jFyLqMrUGazOOSm+yGE8WDnCLFsOO9vaDW3Yd6EyXZ2/GuT2Pof8VoM3LDwd6zL1fx+CwLhQbdoZEPyK84IpywAATX2QAAAAA">
+        <div>
+          <h1 id="brand-title">إشارة البيت</h1>
+          <small><span id="driver-subtitle">Raspberry Pi 2 console</span> <span id="version-badge"></span></small>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="clock-box">
+          <div class="clock-time" id="clock-time">--:--</div>
+          <div class="clock-date" id="clock-date"></div>
+        </div>
+        <div class="status-pill warn" id="conn-pill" role="status">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="conn-label">Connecting…</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btn-language" type="button" aria-label="Switch to Arabic" onclick="toggleKioskLanguage()">العربية</button>
+          <button class="icon-btn" id="btn-setup" type="button" aria-keyshortcuts="Alt+6" onclick="openWizard(1)"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg>Setup</button>
+          <button class="icon-btn" id="btn-board" type="button" aria-label="GPIO board" title="GPIO board" onclick="openBoard()"><svg class="icon" aria-hidden="true"><use href="#icon-board"></use></svg><span>GPIO board</span></button>
+          <button class="icon-btn icon-only" id="btn-pair" type="button" aria-label="Pair phone" title="Pair phone" onclick="openPairing()" hidden><svg class="icon" aria-hidden="true"><use href="#icon-qr"></use></svg></button>
+          <button class="icon-btn icon-only" id="btn-fullscreen" type="button" aria-keyshortcuts="Alt+7" aria-label="Toggle fullscreen" title="Toggle fullscreen (Alt+7)"><svg class="icon" aria-hidden="true"><use href="#icon-expand"></use></svg></button>
+          <button class="icon-btn icon-only" id="btn-auth" type="button" aria-keyshortcuts="Alt+8" aria-label="API key" title="API key (Alt+8)"><svg class="icon" aria-hidden="true"><use href="#icon-key"></use></svg></button>
+          <button class="icon-btn icon-only" id="btn-shortcuts" type="button" aria-keyshortcuts="Alt+0" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (Alt+0)" onclick="openShortcuts()"><svg class="icon" aria-hidden="true"><use href="#icon-keyboard"></use></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout" id="console" tabindex="-1">
+      <section class="alarm-banner" id="alarm-banner" aria-labelledby="alarm-title">
+        <div class="alarm-head">
+          <div class="alarm-info">
+            <span class="alarm-badge" id="alarm-badge"><svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg></span>
+            <div>
+              <h2 class="alarm-title" id="alarm-title" tabindex="-1" aria-keyshortcuts="Alt+9">Checking alarm status</h2>
+              <p class="alarm-sub" id="alarm-sub">Waiting for the Pi to respond.</p>
+            </div>
+          </div>
+          <div id="alarm-head-actions" hidden></div>
+        </div>
+        <div class="alarm-actions" id="alarm-actions" hidden></div>
+        <details class="alarm-snooze-options" id="alarm-snooze-options" hidden>
+          <summary>Snooze options</summary>
+          <p class="pane-note">The selected duration starts a new timer from now.</p>
+          <div id="banner-snooze-controls"></div>
+        </details>
+      </section>
+      <div class="action-notice" id="action-notice" hidden>
+        <p id="action-message" role="alert"></p>
+        <button class="btn btn-ghost" type="button" onclick="closeActionNotice()">Close</button>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="panel monitor-panel" aria-labelledby="monitor-heading">
+          <div class="panel-heading">
+            <h2 id="monitor-heading">Sensors</h2>
+            <div class="tabs" role="group" aria-label="Monitoring view">
+              <button class="tab-btn active" id="tab-sensors" type="button" aria-keyshortcuts="Alt+1" aria-pressed="true" onclick="switchPanel('sensors')">Sensors</button>
+              <button class="tab-btn" id="tab-dvr" type="button" aria-keyshortcuts="Alt+2" aria-pressed="false" onclick="switchPanel('dvr')">DVR alerts</button>
+            </div>
+          </div>
+          <div class="panel-body" id="panel-body" data-view="sensors" tabindex="0" role="region" aria-labelledby="monitor-heading">
+            <p class="empty-state">Waiting for sensor data…</p>
+          </div>
+        </section>
+
+        <section class="panel activity-panel" aria-labelledby="activity-heading">
+          <div class="panel-heading">
+            <h2 id="activity-heading">Recent activity</h2>
+            <span class="panel-detail" id="activity-count"></span>
+          </div>
+          <div class="panel-body" id="activity-body" tabindex="0" role="region" aria-labelledby="activity-heading" aria-keyshortcuts="Alt+3">
+            <p class="empty-state">Waiting for activity…</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="relay-heading">
+          <div class="panel-heading"><h2 id="relay-heading" tabindex="-1" aria-keyshortcuts="Alt+4">Relay controls</h2></div>
+          <div class="relay-grid" id="relay-grid"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="aux-heading">
+          <div class="panel-heading"><h2 id="aux-heading" tabindex="-1" aria-keyshortcuts="Alt+5">AUX audio</h2></div>
+          <div class="aux-row">
+            <div class="aux-info">
+              <span class="relay-icon"><svg class="icon" aria-hidden="true"><use href="#icon-volume"></use></svg></span>
+              <div>
+                <strong>Alarm speaker</strong>
+                <span class="tag tag-red" id="aux-playing-tag" hidden>Playing</span>
+                <p class="aux-sub" id="aux-sub">3.5 mm output</p>
+              </div>
+            </div>
+            <button class="switch cyan" id="aux-toggle" type="button" role="switch" aria-checked="false" aria-label="AUX alarm speaker" onclick="toggleAuxEnabled()" disabled></button>
+          </div>
+          <div class="aux-controls">
+            <label for="aux-vol-slider">Volume</label>
+            <input type="range" id="aux-vol-slider" min="10" max="100" step="5" value="90" onchange="setAuxVolume(this.value)" oninput="document.getElementById('aux-vol-label').textContent = this.value + '%'" disabled />
+            <output id="aux-vol-label" for="aux-vol-slider">90%</output>
+            <button class="btn btn-ghost" id="btn-test-aux" type="button" onclick="testAuxTone()" disabled>Test tone</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="alarm-overlay" id="alarm-overlay">
+    <section class="alarm-content" role="alertdialog" aria-modal="true" aria-labelledby="overlay-title" aria-describedby="overlay-msg" tabindex="-1">
+      <div class="overlay-head">
+        <span class="overlay-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-alarm"></use></svg></span>
+        <button class="icon-btn" id="overlay-minimize" type="button" aria-keyshortcuts="Escape" onclick="minimizeOverlay()">Minimize</button>
+      </div>
+      <h2 class="overlay-title" id="overlay-title">Home alarm active</h2>
+      <p class="overlay-msg" id="overlay-msg"></p>
+      <p class="overlay-source" id="overlay-source"></p>
+      <p class="overlay-error" id="overlay-error" role="alert" hidden></p>
+      <p class="overlay-snooze-label" id="overlay-snooze-label"></p>
+      <div id="overlay-snooze-controls"></div>
+      <button class="btn btn-red overlay-dismiss-btn" onclick="dismissAlarm()">Dismiss alarm</button>
+    </section>
+  </div>
+
+  <template id="snooze-controls">
+    <div class="snooze-presets" role="group" aria-label="Snooze duration">
+      <button class="btn btn-amber-outline" type="button" onclick="snoozeAlarm(5)">5 minutes</button>
+      <button class="btn btn-amber-outline" type="button" onclick="snoozeAlarm(10)">10 minutes</button>
+      <button class="btn btn-amber-outline" type="button" onclick="snoozeAlarm(15)">15 minutes</button>
+      <button class="btn btn-amber-outline" type="button" onclick="snoozeAlarm(60)">1 hour</button>
+    </div>
+    <form class="snooze-custom">
+      <label class="field">
+        <span>Custom minutes (1–120)</span>
+        <input name="minutes" type="number" min="1" max="120" step="1" required />
+      </label>
+      <button class="btn btn-amber-outline" type="submit">Set snooze</button>
+    </form>
+  </template>
+
+  <!-- First-Time Setup & Network Wizard -->
+  <div class="wizard-backdrop" id="wizard-backdrop">
+    <div class="wizard" role="dialog" aria-modal="true" aria-labelledby="wizard-title" tabindex="-1">
+      <div class="wizard-header">
+        <div>
+          <h2 id="wizard-title">Console Setup</h2>
+          <p>Configure the console, then select Finish setup to stop it opening automatically.</p>
+        </div>
+        <button class="icon-btn" id="wizard-close" type="button" aria-keyshortcuts="Escape" onclick="closeWizard()">Close</button>
+      </div>
+      <div class="wizard-steps">
+        <button class="wstep active" id="wstep-1" aria-current="step" onclick="setWizardStep(1)">1. Network</button>
+        <button class="wstep" id="wstep-2" onclick="setWizardStep(2)">2. IP address</button>
+        <button class="wstep" id="wstep-3" onclick="setWizardStep(3)">3. DVR alerts</button>
+        <button class="wstep" id="wstep-4" onclick="setWizardStep(4)">4. Review</button>
+      </div>
+
+      <div class="wizard-body">
+        <div class="wiz-msg" id="wiz-msg" role="status"></div>
+
+        <!-- Step 1: Network Interfaces & Wi-Fi -->
+        <div class="wizard-pane" id="wiz-pane-1" style="display:flex;">
+          <div class="iface-grid" id="wiz-ifaces"></div>
+          <div class="split-row">
+            <h3 class="pane-heading">Connect to Wi-Fi</h3>
+            <button class="btn btn-ghost" onclick="scanWifiNetworks()">Scan Wi-Fi</button>
+          </div>
+          <div class="wifi-list" id="wiz-wifi-list">
+            <p class="pane-note">Scan for nearby networks or enter a network name below.</p>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="wiz-wifi-ssid">Wi-Fi SSID</label>
+              <input type="text" id="wiz-wifi-ssid" placeholder="Home Wi-Fi Name" />
+            </div>
+            <div class="field">
+              <label for="wiz-wifi-pass">Wi-Fi Password</label>
+              <input type="password" id="wiz-wifi-pass" placeholder="Enter Wi-Fi password" />
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-cyan" onclick="connectWifiFromWizard()">Connect Wi-Fi</button>
+          </div>
+        </div>
+
+        <!-- Step 2: IP Config (DHCP / Static) -->
+        <div id="wiz-pane-2" class="wizard-pane" style="display:none;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="wiz-ip-iface">Network Interface</label>
+              <select id="wiz-ip-iface" onchange="prefillIpFields()">
+                <option value="eth0">Ethernet (eth0)</option>
+                <option value="wlan0">Wi-Fi (wlan0)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="wiz-ip-mode">IPv4 Mode</label>
+              <select id="wiz-ip-mode" onchange="toggleStaticFields()">
+                <option value="dhcp">DHCP (Automatic — Recommended)</option>
+                <option value="static">Static IPv4 Address</option>
+              </select>
+            </div>
+          </div>
+          <div id="wiz-static-fields" class="form-grid" style="display:none;">
+            <div class="field">
+              <label for="wiz-ip-cidr">IPv4 Address / Prefix</label>
+              <input type="text" id="wiz-ip-cidr" dir="ltr" placeholder="192.168.1.50/24" />
+            </div>
+            <div class="field">
+              <label for="wiz-ip-gw">Default Gateway</label>
+              <input type="text" id="wiz-ip-gw" dir="ltr" placeholder="192.168.1.1" />
+            </div>
+            <div class="field" style="grid-column:1 / -1;">
+              <label for="wiz-ip-dns">DNS Servers (comma-separated)</label>
+              <input type="text" id="wiz-ip-dns" dir="ltr" placeholder="1.1.1.1,8.8.8.8" value="1.1.1.1,8.8.8.8" />
+            </div>
+          </div>
+          <div>
+            <button class="btn btn-cyan" onclick="applyIpConfig()">Apply IP Configuration</button>
+          </div>
+        </div>
+
+        <!-- Step 3: AD-1A08 / Dahua 8-Channel DVR Config -->
+        <form id="wiz-pane-3" class="wizard-pane" style="display:none;">
+          <p class="pane-note" id="dvr-save-status" role="status">Loading DVR settings…</p>
+          <button class="btn btn-ghost" id="dvr-retry" type="button" onclick="loadDvrConfig()" hidden>Retry loading DVR settings</button>
+          <fieldset class="dvr-fields" id="dvr-fields" disabled>
+            <div class="split-row">
+              <div>
+                <strong style="font-size:15px;">AD-1A08 / Dahua XVR1A08 DVR Settings</strong>
+                <span class="tag tag-cyan" id="dvr-svc-badge" style="margin-inline-start:8px;">Listener loading</span>
+              </div>
+              <div class="item-actions">
+                <button class="btn btn-ghost" type="button" onclick="testDvrVoice(null)">Test All 8</button>
+                <button class="btn btn-ghost" id="dvr-discard" type="button" onclick="discardDvrEdits()" hidden>Discard DVR edits</button>
+                <button class="btn btn-cyan" id="dvr-apply" type="submit">Save &amp; apply DVR settings</button>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="dvr-ip">DVR Local IP</label>
+                <input type="text" id="dvr-ip" dir="ltr" placeholder="192.168.1.108" required maxlength="128" />
+              </div>
+              <div class="field">
+                <label for="dvr-port">HTTP Port</label>
+                <input type="number" id="dvr-port" dir="ltr" value="80" min="1" max="65535" />
+              </div>
+              <div class="field">
+                <label for="dvr-user">DVR Username</label>
+                <input type="text" id="dvr-user" placeholder="admin" />
+              </div>
+              <div class="field">
+                <label for="dvr-pass">DVR Password (leave blank to keep current)</label>
+                <input type="password" id="dvr-pass" placeholder="••••••••" />
+              </div>
+              <div class="field">
+                <label for="dvr-cooldown">Per-Channel Cooldown (sec)</label>
+                <input type="number" id="dvr-cooldown" value="5" min="0" max="300" step="any" />
+              </div>
+              <div class="field">
+                <label for="dvr-device">Audio Device (ALSA)</label>
+                <input type="text" id="dvr-device" dir="ltr" value="default" placeholder="default or plughw:0,0" />
+              </div>
+              <div class="field">
+                <label for="dvr-vol">Voice Volume (%)</label>
+                <input type="number" id="dvr-vol" value="90" min="0" max="100" />
+              </div>
+              <div class="field">
+                <label for="dvr-tts-speed">Speech speed (words per minute)</label>
+                <input type="number" id="dvr-tts-speed" value="155" min="80" max="300" />
+              </div>
+              <div class="field">
+                <label for="dvr-tts-voice">Speech language</label>
+                <input type="text" id="dvr-tts-voice" dir="ltr" value="en" placeholder="en / ar" />
+              </div>
+            </div>
+
+            <label class="option-card">
+              <input type="checkbox" id="dvr-bridge-enabled" style="width:18px;height:18px;accent-color:var(--red);" />
+              <span style="font-size:13px;">
+                <strong>Enable camera alarm routing</strong>
+                <small>Turn on Relay on motion for each camera that should trigger its assigned relay.</small>
+              </span>
+            </label>
+
+            <strong style="font-size:13.5px;">Camera voice and relay settings</strong>
+            <div id="dvr-channels-editor" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </fieldset>
+        </form>
+
+        <!-- Step 4: Cloudflare Tunnel, Version & Remote OTA Update -->
+        <div id="wiz-pane-4" class="wizard-pane" style="display:none;">
+          <p class="action-notice" id="dvr-review-pending" role="status" hidden>DVR settings are saved. Restart the DVR listener to apply them.</p>
+          <div class="iface-grid" id="wiz-summary-cards"></div>
+          <div class="iface-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <div>
+                <strong style="font-size:14px;">Software Version &amp; Remote OTA Updates</strong>
+                <span class="tag tag-cyan" id="wiz-ver-tag" style="margin-inline-start:6px;">v1.0.0</span>
+              </div>
+              <div class="item-actions">
+                <button class="btn btn-ghost" onclick="checkForUpdates()">Check Updates</button>
+                <button class="btn btn-cyan" id="btn-apply-git-update" onclick="applyGitUpdate()">Apply Git Update</button>
+              </div>
+            </div>
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="ota-repo-url">Git Repo URL (Optional)</label>
+                <input type="text" id="ota-repo-url" dir="ltr" placeholder="https://github.com/example/controller.git" />
+              </div>
+              <div class="field">
+                <label for="ota-branch">Branch</label>
+                <div class="item-actions">
+                  <input type="text" id="ota-branch" dir="ltr" value="main" />
+                  <button class="btn btn-ghost" onclick="saveUpdateRepoConfig()">Save</button>
+                </div>
+              </div>
+            </div>
+            <div class="split-row">
+              <span id="ota-status-text" style="font-size:12px;color:var(--muted);">Ready for remote .zip/.tar.gz or Git updates.</span>
+              <label class="btn btn-ghost upload-control">
+                📦 Upload Update (.zip/.tar.gz)
+                <input type="file" id="ota-file-input" accept=".zip,.tar.gz,.tgz" onchange="uploadOtaFile(this)" />
+              </label>
+            </div>
+          </div>
+          <div class="iface-card">
+            <strong style="font-size:14px;">Hardware &amp; AUX Audio Check</strong>
+            <p style="font-size:12.5px;color:var(--muted);margin:6px 0 12px;">
+              Verify your 3.5mm AUX speaker is plugged into the Raspberry Pi 2 headphone jack before finishing setup.
+            </p>
+            <button class="btn btn-ghost" onclick="testAuxFromWizard()">Test 3.5mm AUX Alarm Tone</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <div class="item-actions">
+          <button class="btn btn-ghost" id="wiz-prev" onclick="wizardPrev()">Back</button>
+          <button class="btn btn-red-soft" id="wiz-reset" onclick="resetSetupWizard()" title="Reset first-time setup wizard so it runs again on next boot">Reset Wizard</button>
+        </div>
+        <div class="wizard-footer-actions">
+          <button class="btn btn-ghost" onclick="closeWizard()">Finish later</button>
+          <button class="btn btn-cyan" id="wiz-next" onclick="wizardNext()">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="shortcuts-backdrop" id="shortcuts-backdrop">
+    <section class="modal shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title" tabindex="-1">
+      <header class="overlay-head shortcuts-header">
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <button class="btn btn-ghost" type="button" aria-keyshortcuts="Escape" onclick="closeShortcuts()">Close</button>
+      </header>
+      <div class="shortcuts-body" tabindex="0" role="region" aria-label="Keyboard commands">
+        <p>Use <kbd>Tab</kbd> or <kbd>Shift+Tab</kbd> to move. Press <kbd>Enter</kbd> or <kbd>Space</kbd> to activate a focused button.</p>
+        <dl class="shortcuts-list">
+          <dt>Sensors</dt><dd><kbd>Alt+1</kbd></dd>
+          <dt>DVR alerts</dt><dd><kbd>Alt+2</kbd></dd>
+          <dt>Recent activity</dt><dd><kbd>Alt+3</kbd></dd>
+          <dt>Relay controls</dt><dd><kbd>Alt+4</kbd></dd>
+          <dt>AUX audio</dt><dd><kbd>Alt+5</kbd></dd>
+          <dt>Setup</dt><dd><kbd>Alt+6</kbd></dd>
+          <dt>Toggle fullscreen</dt><dd><kbd>Alt+7</kbd></dd>
+          <dt>API key</dt><dd><kbd>Alt+8</kbd></dd>
+          <dt>Alarm status and controls</dt><dd><kbd>Alt+9</kbd></dd>
+          <dt>Keyboard shortcuts</dt><dd><kbd>Alt+0</kbd></dd>
+          <dt>Close the current dialog or minimize the alarm</dt><dd><kbd>Esc</kbd></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="pairing-backdrop">
+    <section class="modal paired-dialog" role="dialog" aria-modal="true" aria-labelledby="pairing-title" tabindex="-1">
+      <h2 id="pairing-title">Pair phone</h2>
+      <form id="pairing-grant">
+        <div class="paired-layout">
+          <div class="paired-fields"></div>
+          <div>
+            <p>Open Scan setup QR in the app while your phone is on the same network.</p>
+            <img class="pairing-qr" id="pairing-image" alt="One-time phone pairing QR" hidden>
+            <p id="pairing-status" role="status"></p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" onclick="closePairing()">Close</button>
+          <button class="btn btn-ghost" id="btn-paired-phones" type="button" onclick="openPairedPhones()">Manage paired phones</button>
+          <button class="btn btn-cyan" id="pairing-generate" type="submit">Generate QR</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="paired-phones-backdrop">
+    <section class="modal paired-dialog" role="dialog" aria-modal="true" aria-labelledby="paired-phones-title" tabindex="-1">
+      <h2 id="paired-phones-title">Manage paired phones</h2>
+      <label class="field"><span>Paired phone</span><select id="paired-phone" disabled></select></label>
+      <p id="paired-phones-status" role="status"></p>
+      <form id="paired-phone-grant" hidden>
+        <div class="paired-fields"></div>
+        <div class="modal-actions">
+          <button class="btn btn-red-soft" id="revoke-phone" type="button" onclick="revokePairedPhone()">Forget phone</button>
+          <button class="btn btn-cyan" id="save-phone-access" type="submit">Save permissions</button>
+        </div>
+      </form>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="close-paired-phones" type="button" onclick="closePairedPhones()">Close</button>
+        <button class="btn btn-red-soft" id="pairing-forget" type="button" onclick="forgetPairing()">Forget paired phones</button>
+      </div>
+    </section>
+  </div>
+
+  <template id="pairing-grant-fields">
+    <label class="field"><span>Phone name</span><input name="label" type="text" maxlength="60" dir="auto" autocomplete="off"></label>
+    <label class="field"><span>Access role</span>
+      <select name="role">
+        <option value="view_only">View only</option>
+        <option value="selected">Selected devices</option>
+        <option value="settings">Settings access</option>
+        <option value="full">Full access</option>
+      </select>
+    </label>
+    <p class="paired-role-info"></p>
+    <fieldset class="paired-options" hidden><legend>Devices this phone can control</legend><div class="paired-assignments"></div></fieldset>
+  </template>
+
+  <div class="modal-backdrop" id="board-backdrop">
+    <section class="modal board-reference" role="dialog" aria-modal="true" aria-labelledby="board-title" tabindex="-1">
+      <header class="overlay-head board-header">
+        <h2 id="board-title">GPIO board reference</h2>
+        <div class="board-actions">
+          <button class="btn btn-ghost" id="board-zoom" type="button" onclick="toggleBoardZoom()">Actual size</button>
+          <button class="btn btn-ghost" type="button" aria-keyshortcuts="Escape" onclick="closeBoard()">Close</button>
+        </div>
+      </header>
+      <div class="board-content">
+        <div>
+          <div class="board-diagram" id="board-diagram" dir="ltr" tabindex="0" role="region" aria-label="Scrollable GPIO pinout">
+            <img id="board-image" src="/kiosk/gpio-pinout.png" alt="Board diagram showing the two rows of the 40-pin header with physical numbers and GPIO labels" width="2064" height="1185" loading="lazy">
+          </div>
+          <p id="board-image-error" role="status" hidden>The diagram could not be loaded.</p>
+        </div>
+        <section aria-labelledby="board-assignments-title">
+          <h3 id="board-assignments-title">Configured pins</h3>
+          <p>BCM identifies the GPIO signal. Header pin is its physical position on the board.</p>
+          <p id="board-empty" hidden>No assignments to display.</p>
+          <table class="board-pins" id="board-pins" aria-labelledby="board-assignments-title" hidden>
+            <thead><tr><th scope="col">Device</th><th scope="col">BCM</th><th scope="col">Header pin</th></tr></thead>
+            <tbody id="board-pin-rows"></tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <!-- Auth / Rename Modal -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc" tabindex="-1">
+      <h2 id="modal-title">Enter API key</h2>
+      <p id="modal-desc">Enter your Bayt Signal API key to connect this HDMI display.</p>
+      <div class="field">
+        <label for="modal-input" id="modal-input-label">API key</label>
+        <input type="text" id="modal-input" autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" aria-keyshortcuts="Escape" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-cyan" id="modal-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="kiosk-arabic">
+    {
+      "Bayt Signal — HDMI Dashboard": "إشارة البيت — لوحة التحكم",
+      "Skip to console controls": "الانتقال إلى عناصر التحكم",
+      "Bayt Signal": "إشارة البيت",
+      "Raspberry Pi 2 console": "لوحة Raspberry Pi 2",
+      "Connecting…": "جارٍ الاتصال…",
+      "Reconnecting...": "جارٍ إعادة الاتصال…",
+      "Setup": "الإعداد",
+      "Toggle fullscreen": "تبديل ملء الشاشة",
+      "Toggle fullscreen (Alt+7)": "تبديل ملء الشاشة (Alt+7)",
+      "API key": "مفتاح API",
+      "API key (Alt+8)": "مفتاح API ‏(Alt+8)",
+      "Keyboard shortcuts": "اختصارات لوحة المفاتيح",
+      "Keyboard shortcuts (Alt+0)": "اختصارات لوحة المفاتيح (Alt+0)",
+      "GPIO board": "لوحة GPIO",
+      "GPIO board reference": "دليل لوحة GPIO",
+      "Actual size": "الحجم الأصلي",
+      "Fit diagram": "ملاءمة المخطط",
+      "Scrollable GPIO pinout": "مخطط أطراف GPIO قابل للتمرير",
+      "Board diagram showing the two rows of the 40-pin header with physical numbers and GPIO labels": "مخطط يوضح صفّي موصل اللوحة ذي الأربعين طرفًا مع أرقام الأطراف وتسميات GPIO",
+      "The diagram could not be loaded.": "تعذّر تحميل المخطط.",
+      "Configured pins": "الأطراف المُعيّنة",
+      "BCM identifies the GPIO signal. Header pin is its physical position on the board.": "رقم BCM يحدّد إشارة GPIO. رقم الطرف يشير إلى موضعه على موصل اللوحة.",
+      "No assignments to display.": "لا توجد أطراف مُعيّنة.",
+      "Device": "الجهاز",
+      "Header pin": "رقم الطرف",
+      "Sensor": "مستشعر",
+      "Relay": "مرحّل",
+      "Checking alarm status": "جارٍ التحقق من حالة الإنذار",
+      "Waiting for the Pi to respond.": "في انتظار استجابة الجهاز.",
+      "Snooze options": "خيارات الغفوة",
+      "The selected duration starts a new timer from now.": "يبدأ مؤقّت جديد من الآن بالمدة المحددة.",
+      "Close": "إغلاق",
+      "Sensors": "المستشعرات",
+      "Monitoring view": "عرض المراقبة",
+      "DVR alerts": "تنبيهات مسجّل الكاميرات",
+      "Waiting for sensor data…": "في انتظار بيانات المستشعرات…",
+      "Recent activity": "آخر الأنشطة",
+      "Waiting for activity…": "في انتظار النشاط…",
+      "Relay controls": "التحكم في المرحّلات",
+      "AUX audio": "صوت AUX",
+      "Alarm speaker": "سماعة الإنذار",
+      "Playing": "قيد التشغيل",
+      "3.5 mm output": "مخرج 3.5 مم",
+      "AUX alarm speaker": "سماعة الإنذار AUX",
+      "Volume": "مستوى الصوت",
+      "Test tone": "اختبار الصوت",
+      "Minimize": "تصغير",
+      "Home alarm active": "إنذار المنزل نشط",
+      "Dismiss alarm": "إيقاف الإنذار",
+      "Snooze duration": "مدة الغفوة",
+      "5 minutes": "٥ دقائق",
+      "10 minutes": "١٠ دقائق",
+      "15 minutes": "١٥ دقيقة",
+      "1 hour": "ساعة واحدة",
+      "Custom minutes (1–120)": "مدة مخصصة (١–١٢٠ دقيقة)",
+      "Set snooze": "ضبط الغفوة",
+      "Console Setup": "إعداد اللوحة",
+      "Configure the console, then select Finish setup to stop it opening automatically.": "اضبط اللوحة ثم اختر إنهاء الإعداد لمنع فتح هذه النافذة تلقائيًا.",
+      "1. Network": "١. الشبكة",
+      "2. IP address": "٢. عنوان IP",
+      "3. DVR alerts": "٣. تنبيهات الكاميرات",
+      "4. Review": "٤. المراجعة",
+      "Connect to Wi-Fi": "الاتصال بشبكة Wi-Fi",
+      "Scan Wi-Fi": "البحث عن شبكات Wi-Fi",
+      "Scan for nearby networks or enter a network name below.": "ابحث عن الشبكات القريبة أو أدخل اسم الشبكة أدناه.",
+      "Wi-Fi SSID": "اسم شبكة Wi-Fi",
+      "Home Wi-Fi Name": "اسم شبكة المنزل",
+      "Wi-Fi Password": "كلمة مرور Wi-Fi",
+      "Enter Wi-Fi password": "أدخل كلمة مرور الشبكة",
+      "Connect Wi-Fi": "اتصال بالشبكة",
+      "Network Interface": "واجهة الشبكة",
+      "Ethernet (eth0)": "إيثرنت (eth0)",
+      "Wi-Fi (wlan0)": "لاسلكي (wlan0)",
+      "IPv4 Mode": "وضع IPv4",
+      "DHCP (Automatic — Recommended)": "DHCP (تلقائي — موصى به)",
+      "Static IPv4 Address": "عنوان IPv4 ثابت",
+      "IPv4 Address / Prefix": "عنوان IPv4 وطول البادئة",
+      "Default Gateway": "البوابة الافتراضية",
+      "DNS Servers (comma-separated)": "خوادم DNS (افصل بينها بفواصل)",
+      "Apply IP Configuration": "تطبيق إعدادات IP",
+      "Loading DVR settings…": "جارٍ تحميل إعدادات المسجّل…",
+      "Retry loading DVR settings": "إعادة محاولة تحميل إعدادات المسجّل",
+      "AD-1A08 / Dahua XVR1A08 DVR Settings": "إعدادات مسجّل الكاميرات Dahua XVR1A08 / AD-1A08",
+      "Listener loading": "جارٍ تحميل حالة خدمة المسجّل",
+      "Test All 8": "اختبار القنوات الثماني",
+      "Discard DVR edits": "تجاهل تعديلات المسجّل",
+      "Save & apply DVR settings": "حفظ وتطبيق إعدادات المسجّل",
+      "DVR Local IP": "عنوان IP المحلي للمسجّل",
+      "HTTP Port": "منفذ HTTP",
+      "DVR Username": "اسم مستخدم المسجّل",
+      "DVR Password (leave blank to keep current)": "كلمة مرور المسجّل (اتركها فارغة للإبقاء عليها)",
+      "Per-Channel Cooldown (sec)": "الفاصل بين تنبيهات القناة (ثانية)",
+      "Audio Device (ALSA)": "جهاز الصوت (ALSA)",
+      "Voice Volume (%)": "مستوى صوت التنبيه (%)",
+      "Speech speed (words per minute)": "سرعة النطق (كلمة في الدقيقة)",
+      "Speech language": "لغة النطق",
+      "Enable camera alarm routing": "تفعيل إنذارات حركة الكاميرات",
+      "Turn on Relay on motion for each camera that should trigger its assigned relay.": "فعّل تشغيل المرحّل عند الحركة لكل كاميرا تريد ربطها بمرحّلها المحدد.",
+      "Camera voice and relay settings": "إعدادات الصوت والمرحّل لكل كاميرا",
+      "DVR settings are saved. Restart the DVR listener to apply them.": "حُفظت إعدادات المسجّل. أعد تشغيل خدمته لتطبيقها.",
+      "Software Version & Remote OTA Updates": "إصدار البرنامج والتحديث عن بُعد",
+      "Check Updates": "التحقق من التحديثات",
+      "Apply Git Update": "تطبيق تحديث Git",
+      "Git Repo URL (Optional)": "رابط مستودع Git (اختياري)",
+      "Branch": "الفرع",
+      "Save": "حفظ",
+      "Ready for remote .zip/.tar.gz or Git updates.": "جاهز للتحديث من Git أو ملف zip أو tar.gz.",
+      "📦 Upload Update (.zip/.tar.gz)": "رفع ملف تحديث (zip أو tar.gz)",
+      "Hardware & AUX Audio Check": "فحص الجهاز وصوت AUX",
+      "Verify your 3.5mm AUX speaker is plugged into the Raspberry Pi 2 headphone jack before finishing setup.": "تأكد من توصيل السماعة بمنفذ 3.5 مم في Raspberry Pi 2 قبل إنهاء الإعداد.",
+      "Test 3.5mm AUX Alarm Tone": "اختبار نغمة الإنذار عبر AUX",
+      "Back": "السابق",
+      "Reset first-time setup wizard so it runs again on next boot": "إعادة الإعداد الأولي ليظهر عند التشغيل التالي",
+      "Reset Wizard": "إعادة ضبط الإعداد",
+      "Finish later": "الإكمال لاحقًا",
+      "Next": "التالي",
+      "Keyboard commands": "أوامر لوحة المفاتيح",
+      "Use": "استخدم",
+      "or": "أو",
+      "to move. Press": "للتنقّل. اضغط",
+      "to activate a focused button.": "لتفعيل الزر المحدد.",
+      "Alarm status and controls": "حالة الإنذار والتحكم فيه",
+      "Close the current dialog or minimize the alarm": "إغلاق النافذة الحالية أو تصغير الإنذار",
+      "Enter API key": "أدخل مفتاح API",
+      "Enter your Bayt Signal API key to connect this HDMI display.": "أدخل مفتاح API للاتصال بلوحة إشارة البيت.",
+      "Cancel": "إلغاء",
+      "Auth Needed": "يلزم تسجيل الاتصال",
+      "Enter API Key": "أدخل مفتاح API",
+      "Live (Mock Pi)": "محاكاة مباشرة",
+      "Simulation": "محاكاة",
+      "Pi online": "متصل",
+      "Offline": "غير متصل",
+      "Raspberry Pi 2 · Simulated GPIO ·": "Raspberry Pi 2 · محاكاة GPIO ·",
+      "Raspberry Pi 2 · GPIO console ·": "Raspberry Pi 2 · لوحة GPIO ·",
+      "Alarm ready": "الإنذار جاهز",
+      "Alarm active": "الإنذار نشط",
+      "Alarm relay energized": "مرحّل الإنذار يعمل",
+      "Alarm relay is active.": "مرحّل الإنذار يعمل.",
+      "Alarm snoozed · {time}": "الإنذار في وضع الغفوة · {time}",
+      "{relay} and AUX paused until the countdown ends.": "المرحّل {relay} ومخرج AUX متوقفان مؤقتًا حتى ينتهي العدّ التنازلي.",
+      "AUX speaker enabled": "سماعة AUX مفعّلة",
+      "AUX speaker disabled": "سماعة AUX متوقفة",
+      "Expand alarm": "توسيع الإنذار",
+      "Trigger alarm": "إطلاق الإنذار",
+      "Snooze {minutes}m": "غفوة {minutes} د",
+      "Relay {id}": "المرحّل {id}",
+      "Relay {id} · BCM {pin}": "المرحّل {id} · BCM {pin}",
+      "Relay {id} — {name} (BCM {pin})": "المرحّل {id} — {name} ‏(BCM {pin})",
+      "Alarm": "إنذار",
+      "Manual stop or snooze": "إيقاف يدوي أو غفوة",
+      "Continuous": "مستمر",
+      "Auto-stop {seconds}s": "إيقاف تلقائي بعد {seconds} ث",
+      "Pulse {on}s on / {off}s off × {repeat}": "نبضات: تشغيل {on} ث / إيقاف {off} ث × {repeat}",
+      "Source: {source}": "المصدر: {source}",
+      "Snoozing temporarily silences the active relay and AUX speaker.": "الغفوة توقف المرحّل النشط وسماعة AUX مؤقتًا.",
+      "On": "تشغيل",
+      "Off": "إيقاف",
+      "Rename relay": "إعادة تسمية المرحّل",
+      "Rename {name}": "إعادة تسمية {name}",
+      "No relays configured.": "لا توجد مرحّلات مهيّأة.",
+      "No sensors configured.": "لا توجد مستشعرات مهيّأة.",
+      "No activity recorded yet.": "لم يُسجّل أي نشاط بعد.",
+      "Activity recorded": "تم تسجيل نشاط",
+      "{count} events": "الأحداث: {count}",
+      "Arm {name}": "تفعيل مراقبة {name}",
+      "Triggered": "نشط",
+      "Normal": "طبيعي",
+      "Armed": "مراقَب",
+      "Disarmed": "غير مراقَب",
+      "Reset mock sensor": "إعادة ضبط المستشعر التجريبي",
+      "Simulate trigger": "محاكاة التنبيه",
+      "DVR configuration unavailable. Switch views to retry.": "إعدادات المسجّل غير متاحة. بدّل العرض لإعادة المحاولة.",
+      "Loading DVR configuration…": "جارٍ تحميل إعدادات المسجّل…",
+      "Edit DVR": "إعداد المسجّل",
+      "Test all voices": "اختبار جميع أصوات التنبيه",
+      "No DVR channels configured.": "لا توجد قنوات مهيّأة.",
+      "Ch {number}": "القناة {number}",
+      "Cam {number} (index {index})": "الكاميرا {number} (الفهرس {index})",
+      "Voice Enabled": "التنبيه الصوتي",
+      "Relay on motion": "المرحّل عند الحركة",
+      "Camera Name": "اسم الكاميرا",
+      "Audio File (.mp3 / .wav)": "ملف الصوت (mp3 أو wav)",
+      "TTS Fallback Phrase": "عبارة النطق البديلة",
+      "Target Relay (BCM Pin)": "المرحّل المحدد (طرف BCM)",
+      "Relay Pattern": "نمط تشغيل المرحّل",
+      "Pulse / Repeat": "نبضات / تكرار",
+      "Start Delay (s)": "مهلة البدء (ث)",
+      "Auto-Stop (s, 0=Manual)": "الإيقاف التلقائي (ث، ٠ للإيقاف اليدوي)",
+      "Pulse ON Period (s)": "مدة تشغيل النبضة (ث)",
+      "Pulse OFF Pause (s)": "مدة توقف النبضة (ث)",
+      "Repeats (0 = Repeat until Snooze / Stop / Auto-Stop)": "التكرارات (٠ للتكرار حتى الغفوة أو الإيقاف)",
+      "Voice": "الصوت",
+      "Test Alarm": "اختبار الإنذار",
+      "Alarm linked": "إنذار مربوط",
+      "Voice alerts for {name}": "التنبيهات الصوتية لـ {name}",
+      "Test voice for {name}": "اختبار صوت {name}",
+      "Test alarm for {name}": "اختبار إنذار {name}",
+      "Test camera voice": "اختبار صوت الكاميرا",
+      "Test camera alarm": "اختبار إنذار الكاميرا",
+      "Relay off for this camera": "المرحّل غير مفعّل لهذه الكاميرا",
+      "Routing paused by global setting": "الربط متوقف بسبب الإعداد العام",
+      "Motion triggers Relay {id}": "الحركة تُشغّل المرحّل {id}",
+      "Camera alarm routing is enabled.": "إنذارات حركة الكاميرات مفعّلة.",
+      "Camera alarm routing is off. Voice alerts are configured separately.": "إنذارات حركة الكاميرات متوقفة. التنبيهات الصوتية تُضبط بشكل مستقل.",
+      "Camera alarm routing is off.": "إنذارات حركة الكاميرات متوقفة.",
+      "Motion routing is enabled for the selected cameras.": "إنذار الحركة مفعّل للكاميرات المحددة.",
+      "No cameras are selected for motion routing.": "لم تُحدّد أي كاميرات لإنذار الحركة.",
+      "Unsaved DVR changes.": "تعديلات المسجّل غير محفوظة.",
+      "Draft discarded. Showing saved DVR settings.": "تم تجاهل التعديلات. تُعرض إعدادات المسجّل المحفوظة.",
+      "Draft discarded. The saved settings still need to be applied by restarting the DVR listener.": "تم تجاهل التعديلات. يجب إعادة تشغيل خدمة المسجّل لتطبيق الإعدادات المحفوظة.",
+      "Could not load DVR settings. ": "تعذّر تحميل إعدادات المسجّل. ",
+      "Saving and restarting the DVR listener…": "جارٍ حفظ الإعدادات وإعادة تشغيل خدمة المسجّل…",
+      "Settings were saved, but the DVR listener could not restart. Try Save & apply again.": "حُفظت الإعدادات، لكن تعذّرت إعادة تشغيل خدمة المسجّل. حاول الحفظ والتطبيق مرة أخرى.",
+      "DVR settings saved and applied.": "تم حفظ وتطبيق إعدادات المسجّل.",
+      "The saved settings still need to be applied by restarting the DVR listener.": "أعد تشغيل خدمة المسجّل لتطبيق الإعدادات المحفوظة.",
+      "Failed saving DVR settings. ": "تعذّر حفظ إعدادات المسجّل. ",
+      "Save & apply DVR settings before running a test.": "احفظ وطبّق إعدادات المسجّل قبل إجراء الاختبار.",
+      "Apply or discard the pending DVR edits in Setup before changing a voice switch here.": "طبّق تعديلات المسجّل أو تجاهلها من الإعدادات قبل تغيير مفتاح الصوت هنا.",
+      "Voice setting saved. Open Setup → DVR alerts and select Save & apply to restart the listener.": "حُفظ إعداد الصوت. افتح الإعداد ثم تنبيهات المسجّل، واختر الحفظ والتطبيق لإعادة تشغيل الخدمة.",
+      "Listener {status}": "خدمة المسجّل: {status}",
+      "Service {status} · {seconds}s cooldown": "خدمة المسجّل: {status} · فاصل التنبيهات {seconds} ث",
+      "Delay {seconds}s": "مهلة {seconds} ث",
+      "Stop after {seconds}s": "الإيقاف بعد {seconds} ث",
+      "Manual stop": "إيقاف يدوي",
+      "IP:": "عنوان IP:",
+      "SSID:": "اسم الشبكة:",
+      "active": "تعمل",
+      "inactive": "متوقفة",
+      "unknown": "غير معروفة",
+      "mock_ready": "محاكاة جاهزة",
+      "Saved (leave blank to keep)": "محفوظة (اترك الحقل فارغًا للإبقاء عليها)",
+      "Enter DVR password": "أدخل كلمة مرور المسجّل",
+      "Connect HDMI console": "الاتصال بلوحة HDMI",
+      "Enter your Bayt Signal API key.": "أدخل مفتاح API لإشارة البيت.",
+      "Choose a label for this relay channel.": "اختر اسمًا لقناة المرحّل.",
+      "Relay name": "اسم المرحّل",
+      "Rename Relay {id}": "إعادة تسمية المرحّل {id}",
+      "Pair phone": "إقران الهاتف",
+      "Phone name": "اسم الهاتف",
+      "Access role": "دور الوصول",
+      "View only": "عرض فقط",
+      "Selected devices": "أجهزة محددة",
+      "Settings access": "صلاحية الإعدادات",
+      "Full access": "وصول كامل",
+      "Devices this phone can control": "الأجهزة التي يستطيع هذا الهاتف التحكم فيها",
+      "View device states and activity.": "عرض حالات الأجهزة والأنشطة.",
+      "Switch assigned relays and arm or disarm assigned sensors.": "تشغيل المرحّلات المُعيّنة وإيقافها وتفعيل مراقبة المستشعرات المُعيّنة وإيقافها.",
+      "Rename relays, manage sensors, and configure the alarm speaker.": "تغيير أسماء المرحّلات وإدارة المستشعرات وضبط سماعة الإنذار.",
+      "Control all devices and alarms, and change controller settings available in the app.": "التحكم في جميع الأجهزة والإنذارات وتغيير إعدادات وحدة التحكم المتاحة في التطبيق.",
+      "Generate QR": "إنشاء رمز QR",
+      "Manage paired phones": "إدارة الهواتف المقترنة",
+      "Paired phone": "الهاتف المقترن",
+      "Paired phone {code}": "الهاتف المقترن {code}",
+      "Forget phone": "إلغاء إقران الهاتف",
+      "Confirm forgetting this phone": "تأكيد إلغاء إقران هذا الهاتف",
+      "Save permissions": "حفظ الصلاحيات",
+      "Loading paired phones…": "جارٍ تحميل الهواتف المقترنة…",
+      "No phones paired yet.": "لا توجد هواتف مقترنة.",
+      "Could not load paired phones.": "تعذّر تحميل الهواتف المقترنة.",
+      "Permissions saved.": "تم حفظ الصلاحيات.",
+      "Could not save permissions.": "تعذّر حفظ الصلاحيات.",
+      "Phone disconnected.": "تم قطع اتصال الهاتف.",
+      "Could not forget this phone.": "تعذّر إلغاء إقران هذا الهاتف.",
+      "No devices available.": "لا توجد أجهزة متاحة.",
+      "Choose Generate QR to apply these permissions.": "اختر إنشاء رمز QR لتطبيق هذه الصلاحيات.",
+      "Open Scan setup QR in the app while your phone is on the same network.": "افتح خيار مسح رمز الإعداد في التطبيق أثناء اتصال الهاتف بالشبكة نفسها.",
+      "One-time phone pairing QR": "رمز إقران الهاتف لمرة واحدة",
+      "Creating setup QR…": "جارٍ إنشاء رمز الإعداد…",
+      "This QR can be used once within two minutes.": "يمكن استخدام هذا الرمز مرة واحدة خلال دقيقتين.",
+      "This QR expired. Generate a new code to try again.": "انتهت صلاحية الرمز. أنشئ رمزًا جديدًا للمحاولة مجددًا.",
+      "Could not create a setup QR. Check the controller’s network connection.": "تعذّر إنشاء رمز الإعداد. تحقّق من اتصال وحدة التحكم بالشبكة.",
+      "New QR": "رمز جديد",
+      "Forget paired phones": "إلغاء إقران الهواتف",
+      "Confirm forgetting all paired phones": "تأكيد إلغاء إقران جميع الهواتف",
+      "All phones paired by QR will be disconnected.": "سينقطع اتصال جميع الهواتف المقترنة بالرمز.",
+      "Paired phones were disconnected.": "تم قطع اتصال الهواتف المقترنة.",
+      "Could not forget paired phones.": "تعذّر إلغاء إقران الهواتف.",
+      "Finish setup": "إنهاء الإعداد",
+      "Finish with DVR pending": "إنهاء الإعداد وتأجيل تطبيق إعدادات المسجّل",
+      "Save DVR & continue": "حفظ إعدادات المسجّل والمتابعة",
+      "Ethernet": "إيثرنت",
+      "Wi-Fi": "Wi-Fi",
+      "CONNECTED": "متصل",
+      "OFFLINE": "غير متصل",
+      "ONLINE": "متصل",
+      "Connected": "متصل",
+      "Not assigned": "غير معيّن",
+      "Internet & Host": "الإنترنت والجهاز",
+      "Cloudflare Zero Trust": "Cloudflare Zero Trust",
+      "Dynamic IP": "عنوان IP الديناميكي",
+      "Auto-handled": "يُدار تلقائيًا",
+      "Gateway:": "البوابة:",
+      "Status:": "الحالة:",
+      "Host:": "الجهاز:",
+      "Tunnel:": "النفق:",
+      "Scanning nearby Wi-Fi networks...": "جارٍ البحث عن الشبكات القريبة…",
+      "No Wi-Fi networks found.": "لم يُعثر على شبكات Wi-Fi.",
+      "No scan results available.": "لا توجد نتائج للبحث.",
+      "Unsupported fullscreen operation.": "ملء الشاشة غير مدعوم.",
+      "Fullscreen is unavailable in this browser.": "ملء الشاشة غير متاح في هذا المتصفح.",
+      "Unable to change fullscreen mode.": "تعذّر تغيير وضع ملء الشاشة.",
+      "The Pi could not complete the request.": "تعذّر على الجهاز إتمام الطلب.",
+      "Could not save setup status: ": "تعذّر حفظ حالة الإعداد: ",
+      "Could not reset setup wizard: ": "تعذّرت إعادة ضبط الإعداد: ",
+      "First-time setup wizard has been reset. You can now reconfigure from Step 1 (and it will auto-open on next boot until finished).": "أُعيد ضبط الإعداد. يمكنك البدء من الخطوة الأولى، وستظهر نافذة الإعداد تلقائيًا حتى تنهيه.",
+      "DVR voice test completed": "اكتمل اختبار صوت المسجّل",
+      "DVR voice test failed: ": "تعذّر اختبار صوت المسجّل: ",
+      "Failed triggering camera alarm: ": "تعذّر تشغيل إنذار الكاميرا: ",
+      "Wi-Fi scan failed: ": "تعذّر البحث عن الشبكات: ",
+      "Please select or enter a Wi-Fi SSID.": "اختر اسم شبكة Wi-Fi أو أدخله.",
+      "Connecting to {ssid}...": "جارٍ الاتصال بشبكة {ssid}…",
+      "Connected to Wi-Fi \"{ssid}\"!": "تم الاتصال بشبكة Wi-Fi ‏{ssid}.",
+      "Wi-Fi connection failed: ": "تعذّر الاتصال بشبكة Wi-Fi: ",
+      "Applied {mode} IP configuration to {iface}!": "تم تطبيق إعداد IP ‏{mode} على {iface}.",
+      "IP configuration failed: ": "تعذّر تطبيق إعدادات IP: ",
+      "Played test alarm tone on Raspberry Pi 2 3.5mm AUX output!": "تم تشغيل نغمة الاختبار عبر مخرج AUX.",
+      "AUX test failed: ": "تعذّر اختبار AUX: ",
+      "Saved OTA update repository settings.": "حُفظت إعدادات مستودع التحديث.",
+      "Failed saving update repo: ": "تعذّر حفظ مستودع التحديث: ",
+      "Update check complete.": "اكتمل التحقق من التحديثات.",
+      "Update check failed: ": "تعذّر التحقق من التحديثات: ",
+      "Applying Git OTA update...": "جارٍ تطبيق تحديث Git…",
+      "Update applied!": "تم تطبيق التحديث.",
+      "Git update failed: ": "تعذّر تطبيق تحديث Git: ",
+      "Uploading {filename}...": "جارٍ رفع {filename}…",
+      "OTA update installed!": "تم تثبيت التحديث.",
+      "OTA upload failed: ": "تعذّر رفع التحديث: ",
+      "alarm": "إنذار",
+      "relay": "مرحّل",
+      "sensor": "مستشعر",
+      "system": "النظام",
+      "relay on": "تشغيل المرحّل",
+      "relay off": "إيقاف المرحّل",
+      "service start": "بدء الخدمة",
+      "armed": "تفعيل المراقبة",
+      "disarmed": "إيقاف المراقبة",
+      "triggered": "انطلاق الإنذار",
+      "dismissed": "إيقاف الإنذار",
+      "snoozed": "غفوة",
+      "dvr config updated": "تحديث إعدادات المسجّل",
+      "Controller started": "بدأ تشغيل وحدة التحكم",
+      "Service started": "بدأ تشغيل الخدمة",
+      "System setup completed": "اكتمل إعداد النظام",
+      "Setup status reset": "تمت إعادة ضبط حالة الإعداد",
+      "Connected to Wi-Fi": "تم الاتصال بشبكة Wi-Fi",
+      "IP settings updated": "تم تحديث إعدادات عنوان IP",
+      "DVR settings updated": "تم تحديث إعدادات مسجّل الكاميرات",
+      "Camera voice test recorded": "تم تسجيل اختبار التنبيه الصوتي للكاميرا",
+      "Update source changed": "تم تحديث مصدر تحديثات النظام",
+      "Remote update recorded": "تم تسجيل تحديث النظام عن بُعد",
+      "Turned on {name}": "تم تشغيل {name}",
+      "Turned off {name}": "تم إيقاف {name}",
+      "Relay switched on": "تم تشغيل مرحّل",
+      "Relay switched off": "تم إيقاف مرحّل",
+      "Relay renamed": "تم تغيير اسم مرحّل",
+      "Added relay {name}": "تمت إضافة المرحّل {name}",
+      "Relay added": "تمت إضافة مرحّل",
+      "Activity detected by {name}": "رصد {name} نشاطًا",
+      "Sensor detected activity": "رصد مستشعر نشاطًا",
+      "Updated settings for {name}": "تم تحديث إعدادات {name}",
+      "Sensor settings updated": "تم تحديث إعدادات مستشعر",
+      "Added sensor {name}": "تمت إضافة المستشعر {name}",
+      "Removed sensor {name}": "تمت إزالة المستشعر {name}",
+      "Sensor added": "تمت إضافة مستشعر",
+      "Sensor removed": "تمت إزالة مستشعر",
+      "Alarm triggered on relay {number}": "انطلق الإنذار على المرحّل {number}",
+      "Alarm stopped on relay {number}": "تم إيقاف الإنذار على المرحّل {number}",
+      "Alarm triggered": "انطلق الإنذار",
+      "Alarm stopped": "تم إيقاف الإنذار",
+      "Alarm snoozed": "تم تأجيل الإنذار",
+      "Alarm snoozed for {duration}": "تم تأجيل الإنذار لمدة {duration}",
+      "One minute": "دقيقة واحدة",
+      "Two minutes": "دقيقتين",
+      "{number} minutes (few)": "{number} دقائق",
+      "{number} minutes": "{number} دقيقة",
+      "Alarm speaker settings updated": "تم تحديث إعدادات سماعة الإنذار",
+      "Alarm speaker tested": "تم اختبار صوت الإنذار",
+      "Show original activity details": "عرض تفاصيل النشاط الأصلية"
+    }
+  </script>
+
+  <script>
+    const state = {
+      apiKey: "",
+      snapshot: null,
+      network: null,
+      dvrConfig: null,
+      wizardStep: 1,
+      wizardAutoChecked: false,
+      activeTab: "sensors",
+      ws: null,
+      reconnectTimer: null,
+      connectionKind: "warn",
+      connectionLabel: "Connecting…",
+      overlayMinimized: false,
+      lastAlarmPhase: "idle",
+      modalCallback: null,
+      activeDialog: undefined,
+      dvrLoadFailed: false,
+      dvrLoading: false,
+      dvrDirty: false,
+      dvrSaving: false,
+      dvrApplyPending: false,
+      snoozePending: false,
+    };
+
+    const arabicCopy = JSON.parse(document.getElementById("kiosk-arabic").textContent);
+    let kioskLanguage = localStorage.getItem("fh_kiosk_language") === "en" ? "en" : "ar";
+    const staticKioskCopy = [];
+    const ownCopy = new WeakMap();
+
+    function hasArabicCopy(message) {
+      return Object.prototype.hasOwnProperty.call(arabicCopy, message);
+    }
+
+    function tr(message, values = {}) {
+      const template = kioskLanguage === "ar" && hasArabicCopy(message) ? arabicCopy[message] : message;
+      return template.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
+    }
+
+    function kioskLocale() {
+      return kioskLanguage === "ar" ? "ar-EG" : undefined;
+    }
+
+    const defaultDeviceLabels = new Map([
+      ["Front Door Contact", "مستشعر الباب الأمامي"],
+      ["Hallway Motion (PIR)", "مستشعر حركة الممر"],
+      ["Gas / Smoke Detector", "كاشف الغاز والدخان"],
+      ["Auxiliary Input", "المدخل المساعد"],
+      ["Living Room Light", "إضاءة غرفة المعيشة"],
+      ["Entrance Light", "إضاءة المدخل"],
+      ["Auxiliary Relay", "المرحّل المساعد"],
+      ["Alarm Siren", "صفّارة الإنذار"],
+    ]);
+
+    function deviceLabel(name) {
+      return kioskLanguage === "ar" ? defaultDeviceLabels.get(name) ?? name : name;
+    }
+
+    function isolateText(value) {
+      return "\u2068" + value + "\u2069";
+    }
+
+    function localizeMarkupCopy(container) {
+      for (const node of container.querySelectorAll("[data-kiosk-copy]")) {
+        const source = ownCopy.get(node) ?? node.textContent;
+        ownCopy.set(node, source);
+        node.textContent = tr(source);
+      }
+    }
+
+    function registerStaticCopy() {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement?.closest("script, style, svg, kbd")) continue;
+        const text = node.textContent;
+        const key = text.trim();
+        if (!hasArabicCopy(key)) continue;
+        const stableNode = node;
+        staticKioskCopy.push(() => {
+          if (stableNode.isConnected) stableNode.textContent = text.replace(key, tr(key));
+        });
+      }
+      for (const el of document.querySelectorAll("[aria-label], [title], [placeholder], [alt]")) {
+        for (const attribute of ["aria-label", "title", "placeholder", "alt"]) {
+          const source = el.getAttribute(attribute);
+          if (source && hasArabicCopy(source)) {
+            staticKioskCopy.push(() => el.setAttribute(attribute, tr(source)));
+          }
+        }
+      }
+    }
+
+    function applyKioskLanguage() {
+      document.documentElement.lang = kioskLanguage;
+      document.documentElement.dir = kioskLanguage === "ar" ? "rtl" : "ltr";
+      document.title = tr("Bayt Signal — HDMI Dashboard");
+      document.getElementById("brand-title").textContent = tr("Bayt Signal");
+      const button = document.getElementById("btn-language");
+      button.textContent = kioskLanguage === "ar" ? "English" : "العربية";
+      button.setAttribute("lang", kioskLanguage === "ar" ? "en" : "ar");
+      button.setAttribute("aria-label", kioskLanguage === "ar" ? "Switch to English" : "التبديل إلى العربية");
+      for (const renderCopy of staticKioskCopy) renderCopy();
+      localizeMarkupCopy(document.body);
+      setBoardZoom(document.getElementById("board-diagram").dataset.zoomed === "true");
+      updateClock();
+    }
+
+    function toggleKioskLanguage() {
+      kioskLanguage = kioskLanguage === "ar" ? "en" : "ar";
+      localStorage.setItem("fh_kiosk_language", kioskLanguage);
+      applyKioskLanguage();
+      setConnectionStatus(state.connectionKind, state.connectionLabel);
+      if (state.snapshot) applySnapshot(state.snapshot);
+      document.getElementById("monitor-heading").textContent = tr(state.activeTab === "sensors" ? "Sensors" : "DVR alerts");
+      if (state.network) renderWizardNetwork();
+      if (state.dvrConfig) rerenderLocalizedDvr();
+      updateWizardNextButton();
+    }
+
+    function rerenderLocalizedDvr() {
+      updateDvrPasswordPlaceholder(state.dvrConfig);
+      // A language switch can occur while a closed wizard still holds a draft.
+      const draft = state.dvrDirty ? [...dvrWizardForm.elements]
+        .filter((field) => field.id && field.matches("input, select"))
+        .map((field) => [field.id, field.type === "checkbox" ? field.checked : field.value]) : [];
+      if (state.dvrSaving) return;
+      renderDvrWizardForm();
+      for (const [id, value] of draft) {
+        const field = document.getElementById(id);
+        if (!field) continue;
+        if (field.type === "checkbox") field.checked = value;
+        else field.value = value;
+      }
+      if (draft.length) updateCameraRouting();
+      if (state.dvrSaveCopy) setDvrSaveStatus(...state.dvrSaveCopy);
+    }
+
+    // Bootstrap API key from URL fragment (#key=...) without exposing it in logs/history
+    function initApiKey() {
+      const hash = window.location.hash || "";
+      const match = hash.match(/key=([^&]+)/);
+      if (match && match[1]) {
+        state.apiKey = decodeURIComponent(match[1]);
+        sessionStorage.setItem("fh_kiosk_api_key", state.apiKey);
+        history.replaceState(null, "", window.location.pathname);
+      } else {
+        state.apiKey = sessionStorage.getItem("fh_kiosk_api_key") || localStorage.getItem("fh_kiosk_api_key") || "";
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock-time").textContent = now.toLocaleTimeString(kioskLocale(), { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("clock-date").textContent = now.toLocaleDateString(kioskLocale(), { weekday: "short", month: "short", day: "numeric" });
+      if (state.snapshot?.alarm?.phase === "snoozed") {
+        document.getElementById("alarm-title").textContent = tr("Alarm snoozed · {time}", { time: isolateText(formatCountdown(state.snapshot.alarm.snoozed_until)) });
+      }
+    }
+
+    function setConnectionStatus(kind, label) {
+      state.connectionKind = kind;
+      state.connectionLabel = label;
+      const pill = document.getElementById("conn-pill");
+      pill.className = "status-pill " + kind;
+      document.getElementById("conn-label").textContent = tr(label);
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = Object.assign({ "X-API-Key": state.apiKey }, options.headers || {});
+      if (options.body && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+      }
+      const res = await fetch(path, { ...options, headers });
+      if (res.status === 401 || res.status === 403) {
+        setConnectionStatus("offline", "Auth Needed");
+        openApiKeyModal();
+        throw new Error("Unauthorized");
+      }
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || ("HTTP " + res.status));
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function fetchSnapshot() {
+      if (!state.apiKey) {
+        setConnectionStatus("warn", "Enter API Key");
+        openApiKeyModal();
+        return;
+      }
+      try {
+        const snap = await apiFetch("/api/state");
+        applySnapshot(snap);
+        setConnectionStatus("online", snap.hardware_driver === "mock_gpio" ? "Simulation" : "Pi online");
+        if (!state.wizardAutoChecked) {
+          state.wizardAutoChecked = true;
+          await Promise.all([loadNetworkStatus(true), loadDvrConfig()]);
+        }
+      } catch (err) {
+        setConnectionStatus("offline", "Offline");
+      }
+    }
+
+    function connectWebSocket() {
+      if (!state.apiKey) return;
+      if (state.ws) {
+        try { state.ws.close(); } catch (_) {}
+      }
+      clearTimeout(state.reconnectTimer);
+      const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${proto}//${window.location.host}/ws?api_key=${encodeURIComponent(state.apiKey)}`;
+      const ws = new WebSocket(wsUrl);
+      state.ws = ws;
+
+      ws.onopen = () => {
+        setConnectionStatus("online", state.snapshot?.hardware_driver === "mock_gpio" ? "Simulation" : "Pi online");
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.data && msg.data.relays) {
+            applySnapshot(msg.data);
+          }
+        } catch (_) {}
+      };
+      ws.onclose = () => {
+        setConnectionStatus("warn", "Reconnecting...");
+        state.reconnectTimer = setTimeout(() => {
+          fetchSnapshot();
+          connectWebSocket();
+        }, 3000);
+      };
+    }
+
+    function applySnapshot(snap) {
+      const prevPhase = state.lastAlarmPhase;
+      state.snapshot = snap;
+      const curPhase = snap.alarm?.phase || "idle";
+
+      if (curPhase === "triggered" && prevPhase !== "triggered") {
+        state.overlayMinimized = false;
+      }
+      if (curPhase !== "triggered") {
+        state.overlayMinimized = false;
+      }
+      state.lastAlarmPhase = curPhase;
+
+      if (snap.version) {
+        document.getElementById("version-badge").textContent = "v" + snap.version;
+      }
+      document.getElementById("driver-subtitle").textContent =
+        snap.hardware_driver === "mock_gpio"
+          ? tr("Raspberry Pi 2 · Simulated GPIO ·")
+          : tr("Raspberry Pi 2 · GPIO console ·");
+
+      renderAlarmBanner();
+      renderAlarmOverlay();
+      renderRelays();
+      renderAuxCard();
+      renderMonitor();
+      renderActivity();
+      if (document.getElementById("board-backdrop").classList.contains("visible")) renderBoardPins();
+    }
+
+    function formatCountdown(isoStr) {
+      if (!isoStr) return "--:--";
+      const diffMs = new Date(isoStr).getTime() - Date.now();
+      if (diffMs <= 0) return "00:00";
+      const totalSec = Math.floor(diffMs / 1000);
+      const hours = Math.floor(totalSec / 3600);
+      const m = String(Math.floor(totalSec / 60) % 60).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return hours ? `${hours}:${m}:${s}` : `${m}:${s}`;
+    }
+
+    function icon(name) {
+      return `<svg class="icon" aria-hidden="true"><use href="#icon-${name}"></use></svg>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    const renderedContent = new WeakMap();
+
+    function updateContent(container, html) {
+      if (renderedContent.get(container) === html) return;
+      const active = document.activeElement;
+      const focusedId = active !== container && container.contains(active) ? active.id : "";
+      container.innerHTML = html;
+      localizeMarkupCopy(container);
+      renderedContent.set(container, html);
+      if (focusedId) {
+        (document.getElementById(focusedId) || container.closest(".panel")?.querySelector("button, [tabindex]"))?.focus({ preventScroll: true });
+      }
+    }
+
+    function renderAlarmBanner() {
+      const alarm = state.snapshot?.alarm;
+      if (!alarm) return;
+      const banner = document.getElementById("alarm-banner");
+      const previousFocus = document.activeElement;
+      const hadFocus = banner.contains(previousFocus);
+      const badge = document.getElementById("alarm-badge");
+      const title = document.getElementById("alarm-title");
+      const sub = document.getElementById("alarm-sub");
+      const headActions = document.getElementById("alarm-head-actions");
+      const actions = document.getElementById("alarm-actions");
+      const options = document.getElementById("alarm-snooze-options");
+      const relay = (state.snapshot.relays || []).find((r) => r.id === alarm.alarm_relay_id);
+      const relayName = deviceLabel(relay?.name) || tr("Relay {id}", { id: alarm.alarm_relay_id });
+      const snooze = Number(alarm.default_snooze_minutes) || 5;
+      const triggered = alarm.phase === "triggered";
+      const snoozed = alarm.phase === "snoozed";
+
+      banner.className = "alarm-banner " + alarm.phase;
+      headActions.hidden = snoozed;
+      actions.hidden = !triggered && !snoozed;
+      options.hidden = actions.hidden;
+      if (options.hidden) options.open = false;
+
+      if (triggered) {
+        updateContent(badge, icon("alarm"));
+        title.textContent = tr("Alarm active");
+        sub.textContent = `${relayName} · ${alarm.message || tr("Alarm relay energized")}`;
+        updateContent(headActions, '<button class="icon-btn" id="alarm-expand" onclick="openOverlay()"><span data-kiosk-copy>Expand alarm</span></button>');
+      } else if (snoozed) {
+        updateContent(badge, icon("clock"));
+        title.textContent = tr("Alarm snoozed · {time}", { time: isolateText(formatCountdown(alarm.snoozed_until)) });
+        sub.textContent = tr("{relay} and AUX paused until the countdown ends.", { relay: isolateText(relayName) });
+      } else {
+        updateContent(badge, icon("shield"));
+        title.textContent = tr("Alarm ready");
+        sub.textContent = `${relayName} · ${state.snapshot.aux_alarm?.enabled ? tr("AUX speaker enabled") : tr("AUX speaker disabled")}`;
+        updateContent(headActions, `<button class="btn btn-red-soft" id="alarm-trigger" onclick="triggerManualAlarm()">${icon("alarm")}${tr("Trigger alarm")}</button>`);
+      }
+
+      if (triggered || snoozed) {
+        updateContent(actions, `
+          <button class="btn btn-amber-outline" id="alarm-snooze" onclick="snoozeAlarm(${snooze})">${tr("Snooze {minutes}m", { minutes: snooze })}</button>
+          <button class="btn ${triggered ? "btn-red" : "btn-green"}" id="alarm-dismiss" onclick="dismissAlarm()"><span data-kiosk-copy>Dismiss alarm</span></button>
+        `);
+      }
+      if (hadFocus && (!banner.contains(document.activeElement) || !document.activeElement.getClientRects().length)) {
+        focusAlarmControl();
+      }
+    }
+
+    function focusAlarmControl() {
+      const control = document.querySelector("#alarm-head-actions:not([hidden]) button, #alarm-actions:not([hidden]) button");
+      control?.focus({ preventScroll: true });
+    }
+
+    function renderAlarmOverlay() {
+      const alarm = state.snapshot?.alarm;
+      const overlay = document.getElementById("alarm-overlay");
+      const show = alarm?.phase === "triggered" && !state.overlayMinimized;
+
+      if (show) {
+        const relay = (state.snapshot.relays || []).find((r) => r.id === alarm.alarm_relay_id);
+        const relayName = deviceLabel(relay?.name);
+        const label = relayName
+          ? `${isolateText(relayName)} · ${tr("Relay {id} · BCM {pin}", { id: relay.id, pin: relay.pin })}`
+          : tr("Relay {id}", { id: alarm.alarm_relay_id });
+        const pattern = alarm.mode === "pulse"
+          ? tr("Pulse {on}s on / {off}s off × {repeat}", { on: alarm.on_seconds, off: alarm.off_seconds, repeat: alarm.repeat_count || "∞" })
+          : tr("Continuous");
+        const stop = alarm.stop_after_seconds > 0 ? tr("Auto-stop {seconds}s", { seconds: alarm.stop_after_seconds }) : tr("Manual stop or snooze");
+        document.getElementById("overlay-msg").textContent = alarm.message || tr("Alarm relay is active.");
+        document.getElementById("overlay-source").textContent = `${label} · ${pattern} · ${stop} · ${tr("Source: {source}", { source: isolateText(alarm.source || tr("system")) })}`;
+        document.getElementById("overlay-snooze-label").textContent = tr("Snoozing temporarily silences the active relay and AUX speaker.");
+      } else {
+        document.getElementById("overlay-error").hidden = true;
+      }
+      overlay.classList.toggle("visible", show);
+      syncDialogs();
+    }
+
+    function openOverlay() {
+      state.overlayMinimized = false;
+      renderAlarmOverlay();
+    }
+
+    function minimizeOverlay() {
+      state.overlayMinimized = true;
+      renderAlarmOverlay();
+    }
+
+    function renderRelays() {
+      const grid = document.getElementById("relay-grid");
+      const relays = state.snapshot?.relays || [];
+      updateContent(grid, relays.map((r) => {
+        const name = deviceLabel(r.name);
+        return `
+        <article class="relay-card ${r.is_on ? "on" : ""} ${r.is_alarm_relay ? "alarm-relay" : ""}">
+          <button class="relay-control" id="relay-toggle-${r.id}" type="button" role="switch" aria-checked="${r.is_on}" aria-label="${escapeHtml(name)}" onclick="toggleRelay(${r.id}, ${!r.is_on})">
+            <span class="relay-icon">${icon(r.is_alarm_relay ? "alarm" : "power")}</span>
+            <span class="relay-name" dir="auto">${escapeHtml(name)}</span>
+            <span class="relay-meta">${tr("Relay {id} · BCM {pin}", { id: r.id, pin: r.pin })}${r.is_alarm_relay ? " · " + tr("Alarm") : ""}</span>
+            <span class="tag relay-state ${r.is_on ? (r.is_alarm_relay ? "tag-red" : "tag-green") : "tag-neutral"}">${r.is_on ? tr("On") : tr("Off")}</span>
+          </button>
+          <button class="rename-btn" id="relay-rename-${r.id}" type="button" aria-label="${escapeHtml(tr("Rename {name}", { name }))}" title="${tr("Rename relay")}" onclick="openRenameModal(${r.id})">${icon("edit")}</button>
+        </article>
+      `;
+      }).join("") || '<p class="empty-state"><span data-kiosk-copy>No relays configured.</span></p>');
+    }
+
+    function renderAuxCard() {
+      const aux = state.snapshot?.aux_alarm;
+      if (!aux) return;
+      const toggle = document.getElementById("aux-toggle");
+      const slider = document.getElementById("aux-vol-slider");
+      toggle.disabled = false;
+      toggle.classList.toggle("checked", aux.enabled);
+      toggle.setAttribute("aria-checked", aux.enabled);
+      document.getElementById("aux-playing-tag").hidden = !aux.is_playing;
+      document.getElementById("aux-sub").textContent = `${tr("3.5 mm output")} · ${isolateText(aux.sound_file)}`;
+      slider.value = aux.volume_percent;
+      slider.disabled = !aux.enabled;
+      document.getElementById("aux-vol-label").textContent = aux.volume_percent + "%";
+      document.getElementById("btn-test-aux").disabled = !aux.enabled;
+    }
+
+    function switchPanel(tab) {
+      state.activeTab = tab;
+      for (const view of ["sensors", "dvr"]) {
+        const button = document.getElementById("tab-" + view);
+        button.classList.toggle("active", tab === view);
+        button.setAttribute("aria-pressed", tab === view);
+      }
+      document.getElementById("monitor-heading").textContent = tab === "sensors" ? tr("Sensors") : tr("DVR alerts");
+      const panel = document.getElementById("panel-body");
+      panel.dataset.view = tab;
+      panel.scrollTop = 0;
+      if (tab === "dvr" && !state.dvrConfig) {
+        loadDvrConfig();
+      }
+      renderMonitor();
+    }
+
+    function renderMonitor() {
+      const body = document.getElementById("panel-body");
+      if (state.activeTab === "dvr") {
+        updateContent(body, renderDvrAlerts(state.dvrConfig));
+      } else if (state.snapshot) {
+        const sensors = state.snapshot.sensors || [];
+        const mock = state.snapshot.hardware_driver === "mock_gpio";
+        updateContent(body, sensors.map((sensor) => renderSensor(sensor, mock)).join("") || '<p class="empty-state"><span data-kiosk-copy>No sensors configured.</span></p>');
+      }
+    }
+
+    function renderSensor(sensor, mock) {
+      const id = escapeHtml(sensor.id);
+      const name = deviceLabel(sensor.name);
+      return `
+        <div class="sensor-item sensor-reading ${sensor.triggered ? "triggered" : ""}">
+          <div class="sensor-top">
+            <div class="sensor-info">
+              <div class="sensor-name" dir="auto">${escapeHtml(name)}</div>
+              <div class="sensor-meta">BCM ${sensor.pin}</div>
+            </div>
+            <div class="sensor-status"><span class="tag ${sensor.triggered ? "tag-red" : "tag-green"}"><span class="dot" aria-hidden="true"></span>${sensor.triggered ? tr("Triggered") : tr("Normal")}</span></div>
+            <div class="sensor-state">
+              <span class="arm-label ${sensor.armed ? "armed" : ""}">${sensor.armed ? tr("Armed") : tr("Disarmed")}</span>
+              <button class="switch ${sensor.armed ? "checked" : ""}" id="arm-sensor-${id}" type="button" role="switch" aria-label="${escapeHtml(tr("Arm {name}", { name }))}" aria-checked="${sensor.armed}" data-sensor-id="${id}" onclick="setSensorArmed(this.dataset.sensorId, ${!sensor.armed})"></button>
+            </div>
+          </div>
+          ${mock ? `<button class="btn btn-ghost" id="simulate-sensor-${id}" data-sensor-id="${id}" onclick="simulateSensor(this.dataset.sensorId, ${!sensor.triggered})">${sensor.triggered ? tr("Reset mock sensor") : tr("Simulate trigger")}</button>` : ""}
+        </div>
+      `;
+    }
+
+    function renderDvrAlerts(dvr) {
+      if (!dvr) return `<p class="empty-state">${state.dvrLoadFailed ? tr("DVR configuration unavailable. Switch views to retry.") : tr("Loading DVR configuration…")}</p>`;
+      const header = `
+        <div class="sensor-item recording-summary">
+          <div class="sensor-top">
+            <div class="sensor-info">
+              <div class="sensor-name">AD-1A08 DVR</div>
+              <div class="sensor-meta"><bdi>${escapeHtml(dvr.ip)}:${dvr.port}</bdi> · ${escapeHtml(tr("Service {status} · {seconds}s cooldown", { status: tr(dvr.service_status || "unknown"), seconds: dvr.cooldown_seconds }))}</div>
+            </div>
+            <button class="btn btn-cyan" id="dvr-settings" onclick="openWizard(3)"><span data-kiosk-copy>Edit DVR</span></button>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-ghost" id="dvr-test-voices" onclick="testDvrVoice(null)"><span data-kiosk-copy>Test all voices</span></button>
+          </div>
+        </div>
+      `;
+      const channels = (dvr.channels || []).map((ch) => {
+        const relay = tr("Relay {id}", { id: ch.alarm_relay_id });
+        const pattern = ch.alarm_mode === "pulse"
+          ? tr("Pulse {on}s on / {off}s off × {repeat}", { on: ch.alarm_on_seconds, off: ch.alarm_off_seconds, repeat: ch.alarm_repeat_count || "∞" })
+          : tr("Continuous");
+        const delay = ch.alarm_delay_seconds > 0 ? tr("Delay {seconds}s", { seconds: ch.alarm_delay_seconds }) : "";
+        const stop = ch.alarm_stop_after_seconds > 0 ? tr("Stop after {seconds}s", { seconds: ch.alarm_stop_after_seconds }) : tr("Manual stop");
+        const rule = [relay, pattern, delay, stop].filter(Boolean).join(" · ");
+        const name = escapeHtml(ch.name);
+        return `
+          <div class="sensor-item">
+            <div class="dvr-alert-row">
+              <div class="sensor-info">
+                <div class="sensor-name">${tr("Ch {number}", { number: ch.index + 1 })} · <bdi>${name}</bdi></div>
+                <div class="sensor-meta">${escapeHtml(rule)}</div>
+              </div>
+              <div class="item-actions">
+                ${dvr.bridge_enabled && ch.triggers_alarm ? '<span class="tag tag-red"><span data-kiosk-copy>Alarm linked</span></span>' : ""}
+                <button class="rename-btn" id="dvr-voice-${ch.index}" aria-label="${tr("Test voice for {name}", { name })}" title="${tr("Test camera voice")}" onclick="testDvrVoice(${ch.index})">${icon("volume")}</button>
+                <button class="rename-btn" id="dvr-alarm-${ch.index}" aria-label="${tr("Test alarm for {name}", { name })}" title="${tr("Test camera alarm")}" onclick="triggerDvrChannelAlarm(${ch.index})">${icon("alarm")}</button>
+                <button class="switch cyan ${ch.enabled ? "checked" : ""}" id="dvr-toggle-${ch.index}" type="button" role="switch" aria-label="${tr("Voice alerts for {name}", { name })}" aria-checked="${ch.enabled}" onclick="quickToggleDvrChannel(${ch.index}, ${!ch.enabled})"></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      return header + (channels || '<p class="empty-state"><span data-kiosk-copy>No DVR channels configured.</span></p>');
+    }
+
+    const activitySummaries = {
+      "system/started": "Controller started",
+      "system/service_start": "Service started",
+      "system/setup_completed": "System setup completed",
+      "system/setup_reset": "Setup status reset",
+      "system/wifi_connected": "Connected to Wi-Fi",
+      "system/ip_configured": "IP settings updated",
+      "system/dvr_config_updated": "DVR settings updated",
+      "system/dvr_voice_test": "Camera voice test recorded",
+      "system/update_repo_configured": "Update source changed",
+      "system/remote_update": "Remote update recorded",
+      "relay/renamed": "Relay renamed",
+      "relay/relay_on": "Relay switched on",
+      "relay/relay_off": "Relay switched off",
+      "alarm/aux_config": "Alarm speaker settings updated",
+      "alarm/aux_test": "Alarm speaker tested",
+    };
+
+    // Older records store event arguments in their diagnostic message.
+    const activityWithNames = {
+      "relay/added": [/^(.+)$/s, "Added relay {name}", "Relay added"],
+      "relay/turned_on": [/^Relay \d+ \((.+)\) -> ON by /, "Turned on {name}", "Relay switched on"],
+      "relay/turned_off": [/^Relay \d+ \((.+)\) -> OFF by /, "Turned off {name}", "Relay switched off"],
+      "sensor/triggered": [/^(.+) \(BCM \d+\) triggered \(armed=/, "Activity detected by {name}", "Sensor detected activity"],
+      "sensor/updated": [/^(.+): armed=(?:True|False), triggers_alarm=/, "Updated settings for {name}", "Sensor settings updated"],
+      "sensor/added": [/^(.+)$/s, "Added sensor {name}", "Sensor added"],
+      "sensor/removed": [/^(.+)$/s, "Removed sensor {name}", "Sensor removed"],
+    };
+
+    const activityWithRelayNumbers = {
+      "alarm/triggered": [/^Alarm triggered by .+? on Relay (\d+) \[/, "Alarm triggered on relay {number}", "Alarm triggered"],
+      "alarm/dismissed": [/^Alarm on Relay (\d+) closed\/dismissed by /, "Alarm stopped on relay {number}", "Alarm stopped"],
+    };
+
+    function localizedActivity(category, action, details) {
+      if (kioskLanguage !== "ar") return null;
+      const key = `${category}/${action}`;
+      if (Object.prototype.hasOwnProperty.call(activitySummaries, key)) return tr(activitySummaries[key]);
+      if (Object.prototype.hasOwnProperty.call(activityWithNames, key)) {
+        const [pattern, message, fallback] = activityWithNames[key];
+        const name = pattern.exec(details)?.[1];
+        return name ? tr(message, { name: isolateText(deviceLabel(name)) }) : tr(fallback);
+      }
+      if (Object.prototype.hasOwnProperty.call(activityWithRelayNumbers, key)) {
+        const [pattern, message, fallback] = activityWithRelayNumbers[key];
+        const number = pattern.exec(details)?.[1];
+        return number ? tr(message, { number: Number(number).toLocaleString(kioskLocale()) }) : tr(fallback);
+      }
+      if (key === "alarm/snoozed") {
+        const value = /^Alarm on Relay \d+ snoozed for (\d+) min by /.exec(details)?.[1];
+        if (!value) return tr("Alarm snoozed");
+        const minutes = Number(value);
+        const copy = { one: "One minute", two: "Two minutes", few: "{number} minutes (few)" };
+        const form = new Intl.PluralRules(kioskLocale()).select(minutes);
+        const duration = tr(copy[form] || "{number} minutes", { number: minutes.toLocaleString(kioskLocale()) });
+        return tr("Alarm snoozed for {duration}", { duration });
+      }
+      return null;
+    }
+
+    function renderActivity() {
+      const body = document.getElementById("activity-body");
+      const expanded = new Set([...body.querySelectorAll("details[open]")].map((entry) => entry.dataset.eventKey));
+      const activityClock = new Intl.DateTimeFormat(kioskLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+      const activityDate = new Intl.DateTimeFormat(kioskLocale(), { month: "short", day: "numeric" });
+      const events = (state.snapshot.recent_events || []).filter((event) => event && typeof event === "object");
+      const matchingRecords = new Map();
+      const today = new Date().toDateString();
+      document.getElementById("activity-count").textContent = events.length ? (kioskLanguage === "ar" ? tr("{count} events", { count: events.length.toLocaleString(kioskLocale()) }) : `${events.length} ${events.length === 1 ? "event" : "events"}`) : "";
+      const rows = events.map((event) => {
+        const date = new Date(event.created_at);
+        const valid = !Number.isNaN(date.getTime());
+        const clock = valid ? activityClock.format(date) : "—";
+        const day = valid && date.toDateString() !== today ? activityDate.format(date) : "";
+        const category = String(event.category ?? "system");
+        const action = String(event.action ?? "");
+        const details = String(event.details ?? "");
+        const summary = localizedActivity(category, action, details);
+        const shownText = escapeHtml(summary ?? (details || tr("Activity recorded")));
+        let eventKey = Number.isSafeInteger(event.id) ? `id-${event.id}` : "";
+        if (!eventKey) {
+          const record = JSON.stringify([event.created_at, category, action, details]);
+          const occurrence = matchingRecords.get(record) ?? 0;
+          matchingRecords.set(record, occurrence + 1);
+          eventKey = `record-${encodeURIComponent(record)}-${occurrence}`;
+        }
+        const description = summary && details && summary !== details
+          ? `<details class="event-original" data-event-key="${eventKey}" ${expanded.has(eventKey) ? "open" : ""}>
+              <summary class="event-details" id="event-detail-${eventKey}" dir="auto" title="${tr("Show original activity details")}">${shownText}</summary>
+              <p dir="auto">${escapeHtml(details)}</p>
+            </details>`
+          : `<p class="event-details" dir="auto">${shownText}</p>`;
+        const meta = summary || !action ? tr(category) : `${tr(category)} · ${tr(action.replace(/_/g, " "))}`;
+        return `
+          <li class="event-item" data-category="${escapeHtml(category)}">
+            <time class="event-time" ${valid ? `datetime="${date.toISOString()}" title="${escapeHtml(date.toLocaleString())}"` : ""}><span>${clock}</span>${day ? `<small>${day}</small>` : ""}</time>
+            <span class="event-node" aria-hidden="true"></span>
+            <div>
+              ${description}
+              <p class="event-meta">${escapeHtml(meta)}</p>
+            </div>
+          </li>
+        `;
+      }).join("");
+      updateContent(body, rows ? `<ol class="activity-list">${rows}</ol>` : '<p class="empty-state"><span data-kiosk-copy>No activity recorded yet.</span></p>');
+    }
+
+    function showActionNotice(message, kind = "error") {
+      if (state.activeDialog?.id === "alarm-overlay") {
+        const error = document.getElementById("overlay-error");
+        error.hidden = false;
+        error.textContent = message;
+      } else {
+        const notice = document.getElementById("action-notice");
+        notice.dataset.kind = kind;
+        notice.hidden = false;
+        document.getElementById("action-message").textContent = message;
+      }
+    }
+
+    function closeActionNotice() {
+      document.getElementById("action-notice").hidden = true;
+      document.getElementById("action-message").textContent = "";
+      document.getElementById("overlay-error").hidden = true;
+    }
+
+    async function sendControl(path, method, payload) {
+      closeActionNotice();
+      try {
+        await apiFetch(path, { method, body: payload === undefined ? undefined : JSON.stringify(payload) });
+      } catch (error) {
+        showActionNotice(error.message || tr("The Pi could not complete the request."));
+      }
+    }
+
+    function toggleRelay(id, isOn) {
+      return sendControl(`/api/relays/${id}`, "POST", { is_on: isOn });
+    }
+    function triggerManualAlarm() {
+      return sendControl("/api/alarm/trigger", "POST", {
+        source: "pi_hdmi_kiosk", message: "Alarm triggered from Pi HDMI screen",
+      });
+    }
+    async function snoozeAlarm(minutes) {
+      if (state.snoozePending) return;
+      state.snoozePending = true;
+      try {
+        await sendControl("/api/alarm/snooze", "POST", { minutes, actor: "pi_hdmi_kiosk" });
+      } finally {
+        state.snoozePending = false;
+      }
+    }
+
+    for (const id of ["banner-snooze-controls", "overlay-snooze-controls"]) {
+      const target = document.getElementById(id);
+      target.append(document.getElementById("snooze-controls").content.cloneNode(true));
+      target.querySelector("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const minutes = event.currentTarget.elements.minutes;
+        if (minutes.reportValidity()) snoozeAlarm(minutes.valueAsNumber);
+      });
+    }
+    function dismissAlarm() {
+      return sendControl("/api/alarm/dismiss", "POST", { actor: "pi_hdmi_kiosk" });
+    }
+    function toggleAuxEnabled() {
+      return sendControl("/api/aux-alarm", "PATCH", { enabled: !state.snapshot.aux_alarm.enabled });
+    }
+    function setAuxVolume(val) {
+      return sendControl("/api/aux-alarm", "PATCH", { volume_percent: Number(val) });
+    }
+    function testAuxTone() {
+      return sendControl("/api/aux-alarm/test", "POST");
+    }
+    function setSensorArmed(id, armed) {
+      return sendControl(`/api/sensors/${encodeURIComponent(id)}`, "PATCH", { armed });
+    }
+    function simulateSensor(id, triggered) {
+      return sendControl(`/api/sensors/${encodeURIComponent(id)}/simulate`, "POST", { triggered });
+    }
+
+    const dialogLayers = ["wizard-backdrop", "shortcuts-backdrop", "board-backdrop", "pairing-backdrop", "paired-phones-backdrop", "modal-backdrop", "alarm-overlay"].map((id) => document.getElementById(id));
+    const dialogReturns = new WeakMap();
+
+    function focusSavedControl(control) {
+      return control && (control.isConnected ? control : document.getElementById(control.id));
+    }
+
+    function syncDialogs() {
+      const previous = state.activeDialog;
+      const visible = dialogLayers.filter((layer) => layer.classList.contains("visible"));
+      const active = visible[visible.length - 1];
+      const previousClosed = previous && !visible.includes(previous);
+      const preferred = previousClosed ? focusSavedControl(dialogReturns.get(previous)) : null;
+      dialogLayers.forEach((layer) => {
+        if (!visible.includes(layer)) dialogReturns.delete(layer);
+        else if (!dialogReturns.has(layer)) dialogReturns.set(layer, document.activeElement);
+        layer.inert = layer !== active && visible.includes(layer);
+      });
+      document.getElementById("app").inert = Boolean(active);
+      document.body.classList.toggle("has-dialog", Boolean(active));
+      if (active === previous) return;
+      state.activeDialog = active;
+
+      if (active) {
+        const dialog = active.querySelector("[role$='dialog']");
+        const initial = active.id === "modal-backdrop" ? document.getElementById("modal-input") : dialog;
+        const target = preferred && active.contains(preferred) && preferred.getClientRects().length ? preferred : initial;
+        target.focus({ preventScroll: true });
+      } else if (preferred && preferred !== document.body && preferred.getClientRects().length) {
+        preferred.focus({ preventScroll: true });
+      } else if (previous?.id === "alarm-overlay") {
+        focusAlarmControl();
+      } else {
+        document.getElementById("btn-setup").focus({ preventScroll: true });
+      }
+    }
+
+    function openShortcuts() {
+      document.getElementById("shortcuts-backdrop").classList.add("visible");
+      syncDialogs();
+    }
+
+    function closeShortcuts() {
+      document.getElementById("shortcuts-backdrop").classList.remove("visible");
+      syncDialogs();
+    }
+
+    // Indexed by BCM GPIO number, with the corresponding physical header pin as the value.
+    const headerPinByBcm = [27, 28, 3, 5, 7, 29, 31, 26, 24, 21, 19, 23, 32, 33, 8, 10, 36, 11, 12, 35, 38, 40, 15, 16, 18, 22, 37, 13];
+
+    function renderBoardPins() {
+      const { sensors = [], relays = [] } = state.snapshot || {};
+      const assignments = [
+        ...sensors.map((device) => ({ device, type: "Sensor" })),
+        ...relays.map((device) => ({ device, type: "Relay" })),
+      ];
+      const rows = assignments.map(({ device, type }) => {
+        const pin = Number.isInteger(device.pin) ? device.pin : null;
+        return `
+        <tr>
+          <th scope="row"><bdi>${escapeHtml(deviceLabel(device.name))}</bdi><small>${tr(type)}</small></th>
+          <td>${pin?.toLocaleString(kioskLocale()) ?? "—"}</td>
+          <td>${headerPinByBcm[pin]?.toLocaleString(kioskLocale()) ?? "—"}</td>
+        </tr>
+      `;
+      }).join("");
+      updateContent(document.getElementById("board-pin-rows"), rows);
+      document.getElementById("board-pins").hidden = !rows;
+      document.getElementById("board-empty").hidden = Boolean(rows);
+    }
+
+    function setBoardZoom(zoomed) {
+      const diagram = document.getElementById("board-diagram");
+      diagram.dataset.zoomed = String(zoomed);
+      document.getElementById("board-zoom").textContent = tr(zoomed ? "Fit diagram" : "Actual size");
+      if (!zoomed) diagram.scrollTo(0, 0);
+    }
+
+    function toggleBoardZoom() {
+      setBoardZoom(document.getElementById("board-diagram").dataset.zoomed !== "true");
+    }
+
+    function panBoardDiagram(event) {
+      const diagram = event.currentTarget;
+      if (diagram.dataset.zoomed !== "true" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const direction = { ArrowLeft: [-48, 0], ArrowRight: [48, 0], ArrowUp: [0, -48], ArrowDown: [0, 48] };
+      const offset = direction[event.key];
+      if (!Array.isArray(offset)) return;
+      event.preventDefault();
+      diagram.scrollBy(...offset);
+    }
+
+    function openBoard() {
+      const backdrop = document.getElementById("board-backdrop");
+      backdrop.classList.add("visible");
+      backdrop.querySelector(".board-content").scrollTop = 0;
+      setBoardZoom(false);
+      renderBoardPins();
+      syncDialogs();
+    }
+
+    function closeBoard() {
+      document.getElementById("board-backdrop").classList.remove("visible");
+      syncDialogs();
+    }
+
+    let pairingGeneration = 0;
+    let pairingTimer;
+    let pairingQueue = Promise.resolve();
+    let confirmForgetPairing = false;
+    let pairedPhones = [];
+    let phoneListGeneration = 0;
+    let phoneFormBusy = false;
+
+    const roleDescriptions = {
+      view_only: "View device states and activity.",
+      selected: "Switch assigned relays and arm or disarm assigned sensors.",
+      settings: "Rename relays, manage sensors, and configure the alarm speaker.",
+      full: "Control all devices and alarms, and change controller settings available in the app.",
+    };
+
+    function queuePairingRequest(options, path = "/api/v1/pairing/session") {
+      const request = pairingQueue.then(() => apiFetch(path, options));
+      pairingQueue = request.catch(() => {});
+      return request;
+    }
+
+    function setPairingGrantBusy(busy) {
+      document.getElementById("pairing-generate").disabled = busy;
+      document.querySelector("#pairing-grant .paired-fields").inert = busy;
+    }
+
+    function readPairingGrant(form) {
+      const role = form.elements.role.value;
+      const selected = (kind) => role === "selected"
+        ? [...form.querySelectorAll(`[name="${kind}"]:checked`)].map((box) => box.value)
+        : [];
+      return {
+        label: form.elements.label.value.trim(),
+        access: { role, relay_ids: selected("relay").map(Number), sensor_ids: selected("sensor") },
+      };
+    }
+
+    function renderGrantChoices(form, access = readPairingGrant(form).access) {
+      const role = form.elements.role.value;
+      form.querySelector(".paired-role-info").textContent = tr(roleDescriptions[role]);
+      form.querySelector(".paired-options").hidden = role !== "selected";
+      if (role !== "selected") return;
+      const snapshot = state.snapshot || {};
+      const checkboxes = (devices, kind, selected) => devices.map((device) => `
+        <label>
+          <input type="checkbox" name="${kind}" value="${escapeHtml(device.id)}" ${selected.includes(device.id) ? "checked" : ""}>
+          <span><bdi>${escapeHtml(deviceLabel(device.name))}</bdi> · <bdi>BCM ${device.pin}</bdi></span>
+        </label>
+      `).join("");
+      const options = checkboxes(snapshot.relays || [], "relay", access.relay_ids)
+        + checkboxes(snapshot.sensors || [], "sensor", access.sensor_ids);
+      updateContent(form.querySelector(".paired-assignments"), options ||
+        '<p data-kiosk-copy>No devices available.</p>');
+      for (const input of form.querySelectorAll(".paired-assignments input")) {
+        const ids = input.name === "relay" ? access.relay_ids.map(String) : access.sensor_ids;
+        input.checked = ids.includes(input.value);
+      }
+    }
+
+    function pairingStatus(message) {
+      const status = document.getElementById("pairing-status");
+      status.textContent = tr(message);
+    }
+
+    function clearPairingQr() {
+      clearTimeout(pairingTimer);
+      const image = document.getElementById("pairing-image");
+      image.hidden = true;
+      image.removeAttribute("src");
+    }
+
+    function resetForgetPairing() {
+      confirmForgetPairing = false;
+      document.getElementById("pairing-forget").textContent = tr("Forget paired phones");
+    }
+
+    function openPairing() {
+      const form = document.getElementById("pairing-grant");
+      form.reset();
+      renderGrantChoices(form);
+      pairingStatus("Choose Generate QR to apply these permissions.");
+      document.getElementById("pairing-backdrop").classList.add("visible");
+      syncDialogs();
+    }
+
+    function closePairing() {
+      pairingGeneration++;
+      clearPairingQr();
+      resetForgetPairing();
+      document.getElementById("pairing-backdrop").classList.remove("visible");
+      syncDialogs();
+      setPairingGrantBusy(false);
+      queuePairingRequest({ method: "DELETE" }).catch(() => {});
+    }
+
+    async function generatePairingQr(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const generation = ++pairingGeneration;
+      const grant = readPairingGrant(form);
+      clearPairingQr();
+      setPairingGrantBusy(true);
+      pairingStatus("Creating setup QR…");
+      try {
+        const qr = await queuePairingRequest({ method: "POST", cache: "no-store", body: JSON.stringify(grant) });
+        if (generation !== pairingGeneration) return;
+        if (!qr.svg_data_url?.startsWith("data:image/svg+xml;base64,")) throw new Error("Invalid QR image");
+        const image = document.getElementById("pairing-image");
+        image.src = qr.svg_data_url;
+        image.hidden = false;
+        pairingStatus("This QR can be used once within two minutes.");
+        pairingTimer = setTimeout(() => {
+          clearPairingQr();
+          pairingStatus("This QR expired. Generate a new code to try again.");
+        }, qr.valid_for_seconds * 1000);
+      } catch {
+        if (generation === pairingGeneration) pairingStatus("Could not create a setup QR. Check the controller’s network connection.");
+      } finally {
+        if (generation === pairingGeneration) setPairingGrantBusy(false);
+      }
+    }
+
+    function phoneStatus(message) {
+      document.getElementById("paired-phones-status").textContent = message ? tr(message) : "";
+    }
+
+    function selectPairedPhone() {
+      const selected = document.getElementById("paired-phone").value;
+      const phone = pairedPhones.find(({ id }) => id === selected);
+      const form = document.getElementById("paired-phone-grant");
+      form.hidden = !phone;
+      document.getElementById("revoke-phone").textContent = tr("Forget phone");
+      if (!phone) return;
+      form.elements.label.value = phone.label;
+      form.elements.role.value = phone.access.role;
+      renderGrantChoices(form, phone.access);
+    }
+
+    async function loadPairedPhones(status) {
+      const generation = ++phoneListGeneration;
+      const select = document.getElementById("paired-phone");
+      select.disabled = true;
+      document.getElementById("paired-phone-grant").hidden = true;
+      const selected = select.value;
+      phoneStatus("Loading paired phones…");
+      try {
+        const phones = await apiFetch("/api/v1/pairing/devices", { cache: "no-store" });
+        if (generation !== phoneListGeneration) return;
+        pairedPhones = phones;
+        select.replaceChildren(...phones.map((phone) => {
+          const name = phone.label || phone.registered_name;
+          const code = phone.id.slice(0, 6);
+          return new Option(name ? `${name} · ${code}` : tr("Paired phone {code}", { code }), phone.id);
+        }));
+        if (phones.some(({ id }) => id === selected)) select.value = selected;
+        select.disabled = !phones.length;
+        selectPairedPhone();
+        phoneStatus(status || (phones.length ? "" : "No phones paired yet."));
+      } catch {
+        if (generation === phoneListGeneration) phoneStatus("Could not load paired phones.");
+      }
+    }
+
+    function openPairedPhones() {
+      document.getElementById("paired-phones-backdrop").classList.add("visible");
+      syncDialogs();
+      loadPairedPhones();
+    }
+
+    function closePairedPhones() {
+      phoneListGeneration++;
+      resetForgetPairing();
+      document.getElementById("paired-phones-backdrop").classList.remove("visible");
+      syncDialogs();
+    }
+
+    async function updatePairedPhone(method, grant) {
+      if (phoneFormBusy) return;
+      const select = document.getElementById("paired-phone");
+      const button = document.getElementById(method === "PUT" ? "save-phone-access" : "revoke-phone");
+      const selected = select.value;
+      if (!selected) return;
+      phoneFormBusy = true;
+      select.disabled = true;
+      button.disabled = true;
+      try {
+        await apiFetch(`/api/v1/pairing/devices/${encodeURIComponent(selected)}`, {
+          method, body: grant ? JSON.stringify(grant) : undefined,
+        });
+        if (document.getElementById("paired-phones-backdrop").classList.contains("visible")) {
+          await loadPairedPhones(method === "PUT" ? "Permissions saved." : "Phone disconnected.");
+        }
+      } catch {
+        phoneStatus(method === "PUT" ? "Could not save permissions." : "Could not forget this phone.");
+      } finally {
+        button.disabled = false;
+        select.disabled = !pairedPhones.length;
+        phoneFormBusy = false;
+        if (state.activeDialog?.id === "paired-phones-backdrop") {
+          const editor = document.getElementById("paired-phone-grant");
+          const fallback = select.disabled ? document.getElementById("close-paired-phones") : select;
+          (method === "PUT" && !editor.hidden ? button : fallback).focus();
+        }
+      }
+    }
+
+    function revokePairedPhone() {
+      const button = document.getElementById("revoke-phone");
+      if (button.textContent !== tr("Confirm forgetting this phone")) {
+        button.textContent = tr("Confirm forgetting this phone");
+        return;
+      }
+      updatePairedPhone("DELETE");
+    }
+
+    async function forgetPairing() {
+      const button = document.getElementById("pairing-forget");
+      if (phoneFormBusy) return;
+      if (!confirmForgetPairing) {
+        confirmForgetPairing = true;
+        button.textContent = tr("Confirm forgetting all paired phones");
+        phoneStatus("All phones paired by QR will be disconnected.");
+        return;
+      }
+      phoneFormBusy = true;
+      const generation = ++pairingGeneration;
+      clearPairingQr();
+      pairingStatus("Choose Generate QR to apply these permissions.");
+      resetForgetPairing();
+      button.disabled = true;
+      setPairingGrantBusy(true);
+      try {
+        await queuePairingRequest({ method: "DELETE" }, "/api/v1/pairing/devices");
+        await loadPairedPhones("Paired phones were disconnected.");
+      } catch {
+        phoneStatus("Could not forget paired phones.");
+      } finally {
+        button.disabled = false;
+        if (generation === pairingGeneration) setPairingGrantBusy(false);
+        phoneFormBusy = false;
+        if (state.activeDialog?.id === "paired-phones-backdrop") button.focus();
+      }
+    }
+
+    const dismissDialog = {
+      "wizard-backdrop": closeWizard,
+      "shortcuts-backdrop": closeShortcuts,
+      "board-backdrop": closeBoard,
+      "pairing-backdrop": closePairing,
+      "paired-phones-backdrop": closePairedPhones,
+      "modal-backdrop": closeModal,
+      "alarm-overlay": minimizeOverlay,
+    };
+
+    function keepTabInDialog(event, dialog) {
+      const controls = [...dialog.querySelectorAll("button, input, select, textarea, a[href], [tabindex='0']")].filter((control) =>
+        !control.matches(":disabled") && control.getClientRects().length && getComputedStyle(control).visibility !== "hidden"
+      );
+      const index = controls.indexOf(document.activeElement);
+      if (index < 0 || (event.shiftKey && index === 0) || (!event.shiftKey && index === controls.length - 1)) {
+        event.preventDefault();
+        (event.shiftKey ? controls[controls.length - 1] : controls[0])?.focus();
+      }
+    }
+
+    function activateDashboardShortcut(event, repeated) {
+      if (!event.altKey || event.shiftKey || event.getModifierState("AltGraph")) return;
+      if (event.target.closest("input:not([type='range']):not([type='checkbox']), select, textarea, [contenteditable]")) return;
+      // Alt can change event.key on international layouts. Use the number-row position.
+      const digit = /^Digit([0-9])$/.exec(event.code)?.[1];
+      if (digit === undefined) return;
+      const target = document.querySelector(`#app [aria-keyshortcuts="Alt+${digit}"]`);
+      if (!target) return;
+      event.preventDefault();
+      if (repeated) return;
+      if (!target.matches("button") || target.matches(".tab-btn")) target.focus();
+      if (target.matches("button")) target.click();
+    }
+
+    const heldKeys = new Set();
+    document.addEventListener("keyup", (event) => heldKeys.delete(event.code || event.key));
+    window.addEventListener("blur", () => heldKeys.clear());
+
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || !(event.target instanceof Element)) return;
+      const key = event.code || event.key;
+      const repeated = event.repeat || heldKeys.has(key);
+      heldKeys.add(key);
+      if (repeated && (event.key === "Enter" || event.key === " ") && event.target.closest("button, #skip-to-console")) {
+        event.preventDefault();
+        return;
+      }
+      if (repeated && event.key === "Enter" && event.target.closest(".snooze-custom, #wiz-pane-3")) {
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "Enter" && !event.altKey && event.target.id === "modal-input") {
+        event.preventDefault();
+        if (!repeated) document.getElementById("modal-save").click();
+        return;
+      }
+      const active = state.activeDialog;
+      if (active && !event.altKey && event.key === "Escape") {
+        event.preventDefault();
+        if (!repeated) dismissDialog[active.id]();
+      } else if (active && !event.altKey && event.key === "Tab") {
+        keepTabInDialog(event, active);
+      } else if (!active) {
+        activateDashboardShortcut(event, repeated);
+      }
+    });
+
+    document.getElementById("skip-to-console").addEventListener("click", (event) => {
+      event.preventDefault();
+      document.getElementById("console").focus();
+    });
+
+    function openModal(title, desc, fieldLabel, initialValue, onSave, type = "text") {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-desc").textContent = desc;
+      document.getElementById("modal-input-label").textContent = fieldLabel;
+      const input = document.getElementById("modal-input");
+      input.dir = type === "password" ? "ltr" : "auto";
+      input.type = type;
+      input.value = initialValue || "";
+      state.modalCallback = onSave;
+      document.getElementById("modal-backdrop").classList.add("visible");
+      syncDialogs();
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("visible");
+      state.modalCallback = null;
+      syncDialogs();
+    }
+
+    document.getElementById("modal-save").onclick = () => {
+      const val = document.getElementById("modal-input").value.trim();
+      const save = state.modalCallback;
+      closeModal();
+      if (save && val) save(val);
+    };
+    function openApiKeyModal() {
+      if (state.activeDialog?.id === "modal-backdrop" && document.getElementById("modal-input").type === "password") return;
+      openModal(tr("Connect HDMI console"), tr("Enter your Bayt Signal API key."), tr("API key"), state.apiKey, async (key) => {
+        state.apiKey = key;
+        localStorage.setItem("fh_kiosk_api_key", key);
+        await fetchSnapshot();
+        connectWebSocket();
+      }, "password");
+    }
+
+    function openRenameModal(relayId) {
+      const relay = state.snapshot?.relays.find((item) => item.id === relayId);
+      if (!relay) return;
+      openModal(tr("Rename Relay {id}", { id: relayId }), tr("Choose a label for this relay channel."), tr("Relay name"), relay.name, (name) =>
+        sendControl(`/api/relays/${relayId}/name`, "PATCH", { name })
+      );
+    }
+
+    document.getElementById("btn-auth").onclick = openApiKeyModal;
+    document.getElementById("btn-fullscreen").onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+        else showActionNotice(tr("Fullscreen is unavailable in this browser."));
+      } catch (error) {
+        showActionNotice(error.message || tr("Unable to change fullscreen mode."));
+      }
+    };
+
+    // --- First-Time Setup & Network Wizard ---
+    function showWizMsg(kind, text) {
+      const el = document.getElementById("wiz-msg");
+      if (!text) {
+        el.className = "wiz-msg";
+        el.textContent = "";
+        return;
+      }
+      el.className = "wiz-msg " + kind;
+      el.textContent = text;
+    }
+
+    async function loadNetworkStatus(autoOpenIfIncomplete = false) {
+      try {
+        const net = await apiFetch("/api/system/network");
+        state.network = net;
+        renderWizardNetwork();
+        if (autoOpenIfIncomplete && !net.setup_completed) {
+          openWizard(1);
+        }
+      } catch (_) {}
+    }
+
+    function openWizard(step = 1) {
+      showWizMsg("", "");
+      document.getElementById("wizard-backdrop").classList.add("visible");
+      setWizardStep(step);
+      syncDialogs();
+      loadNetworkStatus(false);
+      loadDvrConfig();
+    }
+
+    function closeWizard() {
+      document.getElementById("wizard-backdrop").classList.remove("visible");
+      syncDialogs();
+    }
+
+    function setWizardStep(step) {
+      state.wizardStep = step;
+      document.querySelector(".wizard-body").scrollTop = 0;
+      showWizMsg("", "");
+      for (let i = 1; i <= 4; i++) {
+        const button = document.getElementById("wstep-" + i);
+        button.classList.toggle("active", i === step);
+        if (i === step) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+        document.getElementById("wiz-pane-" + i).style.display = i === step ? "flex" : "none";
+      }
+      document.getElementById("wiz-prev").hidden = step === 1;
+      updateWizardNextButton();
+      if (step === 2) prefillIpFields();
+      if (step === 4) {
+        renderWizardSummary();
+        loadVersionStatus();
+      }
+    }
+
+    function updateWizardNextButton() {
+      const button = document.getElementById("wiz-next");
+      const step = state.wizardStep;
+      const canFinishWithPendingDvr = state.dvrApplyPending && !state.dvrDirty;
+      button.disabled = step >= 3 && state.dvrSaving;
+      if (step === 4) button.textContent = canFinishWithPendingDvr ? tr("Finish with DVR pending") : tr("Finish setup");
+      else button.textContent = step === 3 && dvrNeedsApply() ? tr("Save DVR & continue") : tr("Next");
+      button.className = step === 4 ? "btn btn-green" : "btn btn-cyan";
+      document.getElementById("dvr-review-pending").hidden = !canFinishWithPendingDvr;
+    }
+
+    function wizardPrev() {
+      if (state.wizardStep <= 1) return;
+      const backHadFocus = document.activeElement.id === "wiz-prev";
+      setWizardStep(state.wizardStep - 1);
+      if (backHadFocus && state.wizardStep === 1) document.getElementById("wstep-1").focus();
+    }
+
+    async function wizardNext() {
+      const step = state.wizardStep;
+      if ((step === 3 && dvrNeedsApply()) || (step === 4 && state.dvrDirty)) {
+        if (state.dvrSaving) return;
+        if (step === 4) setWizardStep(3);
+        const saved = await saveDvrConfigFromWizard();
+        if (!saved || state.wizardStep !== 3 || !document.getElementById("wizard-backdrop").classList.contains("visible")) return;
+      }
+      if (step < 4) {
+        setWizardStep(step + 1);
+      } else {
+        try {
+          await apiFetch("/api/system/setup/complete", {
+            method: "POST",
+            body: JSON.stringify({ completed: true }),
+          });
+          if (state.network) state.network.setup_completed = true;
+          closeWizard();
+        } catch (err) {
+          showWizMsg("err", tr("Could not save setup status: ") + err.message);
+        }
+      }
+    }
+
+    async function resetSetupWizard() {
+      try {
+        await apiFetch("/api/system/setup/complete", {
+          method: "POST",
+          body: JSON.stringify({ completed: false }),
+        });
+        if (state.network) state.network.setup_completed = false;
+        setWizardStep(1);
+        await Promise.all([loadNetworkStatus(false), loadDvrConfig()]);
+        showWizMsg("ok", tr("First-time setup wizard has been reset. You can now reconfigure from Step 1 (and it will auto-open on next boot until finished)."));
+      } catch (err) {
+        showWizMsg("err", tr("Could not reset setup wizard: ") + err.message);
+      }
+    }
+
+    async function loadDvrConfig() {
+      if (state.dvrLoading || dvrNeedsApply() || state.dvrSaving) return;
+      const previous = state.dvrConfig;
+      state.dvrLoading = true;
+      state.dvrLoadFailed = false;
+      setDvrSaveStatus("Loading DVR settings…");
+      if (state.activeTab === "dvr") renderMonitor();
+      try {
+        const cfg = await apiFetch("/api/dvr/config");
+        if (dvrNeedsApply() || state.dvrSaving || previous !== state.dvrConfig) return;
+        state.dvrConfig = cfg;
+        renderDvrWizardForm();
+        setDvrSaveStatus(cfg.bridge_enabled ? "Camera alarm routing is enabled." : "Camera alarm routing is off. Voice alerts are configured separately.");
+      } catch (err) {
+        state.dvrLoadFailed = true;
+        if (!state.dvrDirty) setDvrSaveStatus("Could not load DVR settings. ", "error", err.message);
+      } finally {
+        state.dvrLoading = false;
+        updateDvrEditorControls();
+        if (state.activeTab === "dvr") renderMonitor();
+      }
+    }
+
+    function setDvrSaveStatus(message, kind = "", detail = "") {
+      const status = document.getElementById("dvr-save-status");
+      state.dvrSaveCopy = [message, kind, detail];
+      status.textContent = [tr(message).trimEnd(), detail && tr(detail)].filter(Boolean).join(" ");
+      status.dataset.kind = kind;
+    }
+
+    function updateDvrEditorControls() {
+      document.getElementById("dvr-fields").disabled = !state.dvrConfig || state.dvrSaving;
+      document.getElementById("dvr-retry").hidden = !state.dvrLoadFailed || state.dvrLoading;
+      document.getElementById("dvr-discard").hidden = !state.dvrDirty;
+      updateWizardNextButton();
+    }
+
+    function dvrNeedsApply() {
+      return state.dvrDirty || state.dvrApplyPending;
+    }
+
+    function discardDvrEdits() {
+      state.dvrDirty = false;
+      renderDvrWizardForm();
+      updateDvrEditorControls();
+      if (state.dvrApplyPending) {
+        setDvrSaveStatus("Draft discarded. The saved settings still need to be applied by restarting the DVR listener.", "error");
+      } else {
+        setDvrSaveStatus("Draft discarded. Showing saved DVR settings.");
+      }
+      document.getElementById("dvr-apply").focus();
+    }
+
+    function updateCameraRouting() {
+      const bridgeEnabled = document.getElementById("dvr-bridge-enabled").checked;
+      for (const card of document.querySelectorAll("#dvr-channels-editor [data-ch-index]")) {
+        const { chIndex } = card.dataset;
+        const enabled = document.getElementById(`dvr-ch-alm-${chIndex}`).checked;
+        const relay = document.getElementById(`dvr-ch-relay-${chIndex}`).value;
+        const label = card.querySelector(".camera-routing");
+        label.textContent = !enabled ? tr("Relay off for this camera") : !bridgeEnabled ? tr("Routing paused by global setting") : tr("Motion triggers Relay {id}", { id: relay });
+      }
+    }
+
+    const dvrWizardForm = document.getElementById("wiz-pane-3");
+    dvrWizardForm.addEventListener("input", () => {
+      if (!state.dvrConfig || state.dvrSaving) return;
+      if (!state.dvrDirty) setDvrSaveStatus("Unsaved DVR changes.");
+      state.dvrDirty = true;
+      updateCameraRouting();
+      updateDvrEditorControls();
+    });
+    dvrWizardForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveDvrConfigFromWizard();
+    });
+
+    function renderDvrWizardForm() {
+      const cfg = state.dvrConfig;
+      if (!cfg) return;
+      document.getElementById("dvr-svc-badge").textContent = tr("Listener {status}", { status: tr(cfg.service_status || "unknown") });
+      document.getElementById("dvr-ip").value = cfg.ip || "";
+      document.getElementById("dvr-port").value = cfg.port || 80;
+      document.getElementById("dvr-user").value = cfg.username || "admin";
+      document.getElementById("dvr-pass").value = "";
+      updateDvrPasswordPlaceholder(cfg);
+      document.getElementById("dvr-cooldown").value = cfg.cooldown_seconds ?? 5;
+      document.getElementById("dvr-device").value = cfg.audio_output_device || "default";
+      document.getElementById("dvr-vol").value = cfg.audio_volume_percent ?? 90;
+      document.getElementById("dvr-tts-speed").value = cfg.tts_speed_wpm ?? 155;
+      document.getElementById("dvr-tts-voice").value = cfg.tts_voice || "en";
+      document.getElementById("dvr-bridge-enabled").checked = Boolean(cfg.bridge_enabled);
+
+      const relays = state.snapshot?.relays || [
+        { id: 1, name: "Relay 1", pin: 17 },
+        { id: 2, name: "Relay 2", pin: 27 },
+        { id: 3, name: "Relay 3", pin: 22 },
+        { id: 4, name: "Alarm Siren", pin: 23 },
+      ];
+      const container = document.getElementById("dvr-channels-editor");
+      container.innerHTML = (cfg.channels || []).map((ch) => `
+        <div class="dvr-ch-card" data-ch-index="${ch.index}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong style="font-size:13px;">${tr("Cam {number} (index {index})", { number: ch.index + 1, index: ch.index })}</strong>
+              <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="checkbox" id="dvr-ch-en-${ch.index}" ${ch.enabled ? "checked" : ""} /> ${tr("Voice Enabled")}
+              </label>
+              <label style="font-size:12px;color:var(--red);display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="checkbox" id="dvr-ch-alm-${ch.index}" ${ch.triggers_alarm ? "checked" : ""} /> ${tr("Relay on motion")}
+              </label>
+              <span class="pane-note camera-routing"></span>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-ghost" type="button" onclick="testDvrVoice(${ch.index})"><span data-kiosk-copy>Voice</span></button>
+              <button class="btn btn-red-soft" type="button" onclick="triggerDvrChannelAlarm(${ch.index})"><span data-kiosk-copy>Test Alarm</span></button>
+            </div>
+          </div>
+          <div class="dvr-ch-row">
+            <div class="field">
+              <label for="dvr-ch-name-${ch.index}"><span data-kiosk-copy>Camera Name</span></label>
+              <input type="text" id="dvr-ch-name-${ch.index}" value="${escapeHtml(ch.name)}" />
+            </div>
+            <div class="field">
+              <label for="dvr-ch-file-${ch.index}"><span data-kiosk-copy>Audio File (.mp3 / .wav)</span></label>
+              <input type="text" id="dvr-ch-file-${ch.index}" value="${escapeHtml(ch.audio_file)}" />
+            </div>
+            <div class="field">
+              <label for="dvr-ch-tts-${ch.index}"><span data-kiosk-copy>TTS Fallback Phrase</span></label>
+              <input type="text" id="dvr-ch-tts-${ch.index}" value="${escapeHtml(ch.tts_fallback)}" />
+            </div>
+          </div>
+          <div class="dvr-rule-grid">
+            <div class="field">
+              <label for="dvr-ch-relay-${ch.index}"><span data-kiosk-copy>Target Relay (BCM Pin)</span></label>
+              <select id="dvr-ch-relay-${ch.index}">
+                ${relays.map((r) => `<option value="${r.id}" ${Number(ch.alarm_relay_id) === r.id ? "selected" : ""}>${tr("Relay {id} — {name} (BCM {pin})", { id: r.id, name: escapeHtml(deviceLabel(r.name)), pin: r.pin })}</option>`).join("")}
+              </select>
+            </div>
+            <div class="field">
+              <label for="dvr-ch-mode-${ch.index}"><span data-kiosk-copy>Relay Pattern</span></label>
+              <select id="dvr-ch-mode-${ch.index}">
+                <option value="continuous" ${ch.alarm_mode !== "pulse" ? "selected" : ""} data-kiosk-copy>Continuous</option>
+                <option value="pulse" ${ch.alarm_mode === "pulse" ? "selected" : ""} data-kiosk-copy>Pulse / Repeat</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="dvr-ch-delay-${ch.index}"><span data-kiosk-copy>Start Delay (s)</span></label>
+              <input type="number" id="dvr-ch-delay-${ch.index}" value="${ch.alarm_delay_seconds ?? 0}" min="0" max="300" step="any" />
+            </div>
+            <div class="field">
+              <label for="dvr-ch-stop-${ch.index}"><span data-kiosk-copy>Auto-Stop (s, 0=Manual)</span></label>
+              <input type="number" id="dvr-ch-stop-${ch.index}" value="${ch.alarm_stop_after_seconds ?? 0}" min="0" max="86400" step="any" />
+            </div>
+            <div class="field">
+              <label for="dvr-ch-on-${ch.index}"><span data-kiosk-copy>Pulse ON Period (s)</span></label>
+              <input type="number" id="dvr-ch-on-${ch.index}" value="${ch.alarm_on_seconds ?? 5}" min="0.05" max="3600" step="any" />
+            </div>
+            <div class="field">
+              <label for="dvr-ch-off-${ch.index}"><span data-kiosk-copy>Pulse OFF Pause (s)</span></label>
+              <input type="number" id="dvr-ch-off-${ch.index}" value="${ch.alarm_off_seconds ?? 3}" min="0.05" max="3600" step="any" />
+            </div>
+            <div class="field" style="grid-column: span 2;">
+              <label for="dvr-ch-rep-${ch.index}"><span data-kiosk-copy>Repeats (0 = Repeat until Snooze / Stop / Auto-Stop)</span></label>
+              <input type="number" id="dvr-ch-rep-${ch.index}" value="${ch.alarm_repeat_count ?? 0}" min="0" max="1000" step="1" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+      localizeMarkupCopy(container);
+      updateCameraRouting();
+    }
+
+    function updateDvrPasswordPlaceholder(cfg) {
+      document.getElementById("dvr-pass").placeholder = cfg.has_password
+        ? tr("Saved (leave blank to keep)")
+        : tr("Enter DVR password");
+    }
+
+    async function saveDvrConfigFromWizard() {
+      if (!state.dvrConfig || state.dvrSaving || !dvrWizardForm.reportValidity()) return false;
+      const channels = [];
+      for (let idx = 0; idx < 8; idx++) {
+        const nameEl = document.getElementById(`dvr-ch-name-${idx}`);
+        if (!nameEl) continue;
+        channels.push({
+          index: idx,
+          name: nameEl.value.trim() || `Camera ${idx + 1}`,
+          enabled: document.getElementById(`dvr-ch-en-${idx}`).checked,
+          triggers_alarm: document.getElementById(`dvr-ch-alm-${idx}`).checked,
+          audio_file: document.getElementById(`dvr-ch-file-${idx}`).value.trim(),
+          tts_fallback: document.getElementById(`dvr-ch-tts-${idx}`).value.trim(),
+          alarm_relay_id: Number(document.getElementById(`dvr-ch-relay-${idx}`).value || 4),
+          alarm_mode: document.getElementById(`dvr-ch-mode-${idx}`).value || "continuous",
+          alarm_delay_seconds: Number(document.getElementById(`dvr-ch-delay-${idx}`).value || 0),
+          alarm_on_seconds: Number(document.getElementById(`dvr-ch-on-${idx}`).value || 5),
+          alarm_off_seconds: Number(document.getElementById(`dvr-ch-off-${idx}`).value || 3),
+          alarm_repeat_count: Number(document.getElementById(`dvr-ch-rep-${idx}`).value || 0),
+          alarm_stop_after_seconds: Number(document.getElementById(`dvr-ch-stop-${idx}`).value || 0),
+        });
+      }
+
+      const payload = {
+        ip: document.getElementById("dvr-ip").value.trim(),
+        port: Number(document.getElementById("dvr-port").value || 80),
+        username: document.getElementById("dvr-user").value.trim() || "admin",
+        cooldown_seconds: Number(document.getElementById("dvr-cooldown").value || 5),
+        audio_output_device: document.getElementById("dvr-device").value.trim() || "default",
+        audio_volume_percent: Number(document.getElementById("dvr-vol").value || 90),
+        tts_speed_wpm: Number(document.getElementById("dvr-tts-speed").value || 155),
+        tts_voice: document.getElementById("dvr-tts-voice").value.trim() || "en",
+        bridge_enabled: document.getElementById("dvr-bridge-enabled").checked,
+        channels,
+      };
+      const passVal = document.getElementById("dvr-pass").value;
+      if (passVal) payload.password = passVal;
+
+      const focused = document.activeElement;
+      state.dvrSaving = true;
+      setDvrSaveStatus("Saving and restarting the DVR listener…");
+      updateDvrEditorControls();
+      try {
+        const updated = await apiFetch("/api/dvr/config", {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        state.dvrConfig = updated;
+        renderDvrWizardForm();
+        if (state.activeTab === "dvr") renderMonitor();
+        const applied = updated.restart_result === "restarted" || updated.restart_result === "mock_restarted";
+        state.dvrDirty = false;
+        state.dvrApplyPending = !applied;
+        if (!applied) {
+          setDvrSaveStatus("Settings were saved, but the DVR listener could not restart. Try Save & apply again.", "error");
+          return false;
+        }
+        const routing = updated.bridge_enabled
+          ? updated.channels.some((channel) => channel.triggers_alarm) ? "Motion routing is enabled for the selected cameras." : "No cameras are selected for motion routing."
+          : "Camera alarm routing is off.";
+        setDvrSaveStatus("DVR settings saved and applied.", "success", routing);
+        return true;
+      } catch (err) {
+        setDvrSaveStatus("Failed saving DVR settings. ", "error", err.message);
+        return false;
+      } finally {
+        state.dvrSaving = false;
+        updateDvrEditorControls();
+        if (state.wizardStep === 3 && state.activeDialog?.id === "wizard-backdrop" && document.activeElement === document.body) {
+          const restore = focusSavedControl(focused);
+          (restore?.id ? restore : document.getElementById("dvr-apply")).focus({ preventScroll: true });
+        }
+      }
+    }
+
+    async function quickToggleDvrChannel(idx, enabled) {
+      if (!state.dvrConfig || state.dvrSaving) return;
+      if (state.dvrDirty) {
+        showActionNotice(tr("Apply or discard the pending DVR edits in Setup before changing a voice switch here."));
+        return;
+      }
+      const updatedChannels = state.dvrConfig.channels.map((ch) =>
+        ch.index === idx ? { ...ch, enabled } : ch
+      );
+      state.dvrSaving = true;
+      updateDvrEditorControls();
+      try {
+        const updated = await apiFetch("/api/dvr/config", {
+          method: "PUT",
+          body: JSON.stringify({ channels: updatedChannels }),
+        });
+        state.dvrConfig = updated;
+        renderDvrWizardForm();
+        renderMonitor();
+        state.dvrApplyPending = !["restarted", "mock_restarted"].includes(updated.restart_result);
+        if (state.dvrApplyPending) {
+          setDvrSaveStatus("The saved settings still need to be applied by restarting the DVR listener.", "error");
+          showActionNotice(tr("Voice setting saved. Open Setup → DVR alerts and select Save & apply to restart the listener."));
+        } else {
+          setDvrSaveStatus("DVR settings saved and applied.", "success");
+        }
+      } catch (error) {
+        showActionNotice(error.message);
+      } finally {
+        state.dvrSaving = false;
+        updateDvrEditorControls();
+      }
+    }
+
+    async function testDvrVoice(channel) {
+      if (hasPendingDvrEdits()) return;
+      try {
+        const res = await apiFetch("/api/dvr/test", {
+          method: "POST",
+          body: JSON.stringify({ channel }),
+        });
+        const msg = res.message || tr("DVR voice test completed");
+        if (document.getElementById("wizard-backdrop").classList.contains("visible")) {
+          showWizMsg(res.played ? "ok" : "err", msg);
+        } else {
+          showActionNotice(msg, res.played ? "success" : "error");
+        }
+      } catch (err) {
+        if (document.getElementById("wizard-backdrop").classList.contains("visible")) {
+          showWizMsg("err", tr("DVR voice test failed: ") + err.message);
+        } else {
+          showActionNotice(err.message);
+        }
+      }
+    }
+
+    async function triggerDvrChannelAlarm(channel) {
+      if (hasPendingDvrEdits()) return;
+      try {
+        await apiFetch(`/api/dvr/channels/${channel}/trigger-alarm`, { method: "POST" });
+        closeWizard();
+      } catch (err) {
+        if (document.getElementById("wizard-backdrop").classList.contains("visible")) {
+          showWizMsg("err", tr("Failed triggering camera alarm: ") + err.message);
+        } else {
+          showActionNotice(err.message);
+        }
+      }
+    }
+
+    function hasPendingDvrEdits() {
+      if (!dvrNeedsApply() || !document.getElementById("wizard-backdrop").classList.contains("visible")) return false;
+      setDvrSaveStatus("Save & apply DVR settings before running a test.", "error");
+      document.getElementById("dvr-apply").focus();
+      return true;
+    }
+
+    function renderWizardNetwork() {
+      const box = document.getElementById("wiz-ifaces");
+      const ifaces = state.network?.interfaces || [];
+      box.innerHTML = ifaces.map((iface) => `
+        <div class="iface-card ${iface.connected ? "online" : ""}">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <strong>${tr(iface.type === "ethernet" ? "Ethernet" : "Wi-Fi")} (${escapeHtml(iface.interface)})</strong>
+            <span class="tag ${iface.connected ? "tag-green" : "tag-red"}">${iface.connected ? tr("CONNECTED") : tr("OFFLINE")}</span>
+          </div>
+          <div class="pane-note wrap-content">
+            ${iface.ssid ? `${tr("SSID:")} <strong style="color:var(--text)" dir="auto">${escapeHtml(iface.ssid)}</strong><br/>` : ""}
+            ${tr("IP:")} <strong style="color:var(--text)">${escapeHtml(iface.ip_cidr || tr("Not assigned"))}</strong> (${escapeHtml((iface.mode || "dhcp").toUpperCase())})<br/>
+            ${tr("Gateway:")} ${escapeHtml(iface.gateway || "--")}
+          </div>
+        </div>
+      `).join("");
+      localizeMarkupCopy(box);
+      renderWizardSummary();
+    }
+
+    function renderWizardSummary() {
+      const box = document.getElementById("wiz-summary-cards");
+      if (!box) return;
+      const net = state.network;
+      const online = net?.internet_online;
+      const cf = net?.cloudflared_status || "unknown";
+      box.innerHTML = `
+        <div class="iface-card ${online ? "online" : ""}">
+          <strong><span data-kiosk-copy>Internet &amp; Host</span></strong>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
+            ${tr("Status:")} <span class="tag ${online ? "tag-green" : "tag-red"}">${online ? tr("ONLINE") : tr("OFFLINE")}</span><br/>
+            ${tr("Host:")} <strong style="color:var(--text)">${escapeHtml(net?.hostname || "raspberrypi")}</strong>
+          </div>
+        </div>
+        <div class="iface-card ${cf === "active" || cf === "mock_ready" ? "online" : ""}">
+          <strong><span data-kiosk-copy>Cloudflare Zero Trust</span></strong>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5;">
+            ${tr("Tunnel:")} <span class="tag ${cf === "active" || cf === "mock_ready" ? "tag-green" : "tag-cyan"}">${escapeHtml(kioskLanguage === "ar" ? tr(cf) : cf.toUpperCase())}</span><br/>
+            ${tr("Dynamic IP")}: <strong style="color:var(--text)"><span data-kiosk-copy>Auto-handled</span></strong>
+          </div>
+        </div>
+      `;
+      localizeMarkupCopy(box);
+    }
+
+    async function scanWifiNetworks() {
+      const list = document.getElementById("wiz-wifi-list");
+      list.innerHTML = `<div style="color:var(--muted);font-size:13px;"><span data-kiosk-copy>Scanning nearby Wi-Fi networks...</span></div>`;
+      localizeMarkupCopy(list);
+      try {
+        const items = await apiFetch("/api/system/wifi/scan");
+        if (!items.length) {
+          list.innerHTML = `<div style="color:var(--muted);font-size:13px;"><span data-kiosk-copy>No Wi-Fi networks found.</span></div>`;
+          localizeMarkupCopy(list);
+          return;
+        }
+        list.innerHTML = items.map((w) => `
+          <button class="wifi-row" type="button" aria-pressed="false" data-ssid="${escapeHtml(w.ssid)}" onclick="selectWifi(this)">
+            <span>
+              <strong dir="auto">${escapeHtml(w.ssid)}</strong>
+              ${w.active ? '<span class="tag tag-green"><span data-kiosk-copy>Connected</span></span>' : ""}
+            </span>
+            <span class="pane-note">${w.signal}% · ${escapeHtml(w.security)}</span>
+          </button>
+        `).join("");
+        localizeMarkupCopy(list);
+      } catch (err) {
+        list.innerHTML = '<p class="pane-note"><span data-kiosk-copy>No scan results available.</span></p>';
+        localizeMarkupCopy(list);
+        showWizMsg("err", tr("Wi-Fi scan failed: ") + err.message);
+      }
+    }
+
+    function selectWifi(button) {
+      document.getElementById("wiz-wifi-ssid").value = button.dataset.ssid;
+      document.querySelectorAll(".wifi-row").forEach((row) => {
+        row.classList.toggle("selected", row === button);
+        row.setAttribute("aria-pressed", row === button);
+      });
+      document.getElementById("wiz-wifi-pass").focus();
+    }
+
+    async function connectWifiFromWizard() {
+      const ssid = document.getElementById("wiz-wifi-ssid").value.trim();
+      const password = document.getElementById("wiz-wifi-pass").value;
+      if (!ssid) {
+        showWizMsg("err", tr("Please select or enter a Wi-Fi SSID."));
+        return;
+      }
+      showWizMsg("ok", tr("Connecting to {ssid}...", { ssid: isolateText(ssid) }));
+      try {
+        await apiFetch("/api/system/wifi/connect", {
+          method: "POST",
+          body: JSON.stringify({ ssid, password }),
+        });
+        showWizMsg("ok", tr('Connected to Wi-Fi "{ssid}"!', { ssid: isolateText(ssid) }));
+        await loadNetworkStatus(false);
+      } catch (err) {
+        showWizMsg("err", tr("Wi-Fi connection failed: ") + err.message);
+      }
+    }
+
+    function toggleStaticFields() {
+      const mode = document.getElementById("wiz-ip-mode").value;
+      document.getElementById("wiz-static-fields").style.display = mode === "static" ? "grid" : "none";
+    }
+
+    function prefillIpFields() {
+      const ifaceName = document.getElementById("wiz-ip-iface").value;
+      const found = (state.network?.interfaces || []).find((i) => i.interface === ifaceName);
+      if (found) {
+        document.getElementById("wiz-ip-mode").value = found.mode === "static" ? "static" : "dhcp";
+        document.getElementById("wiz-ip-cidr").value = found.ip_cidr || "192.168.1.50/24";
+        document.getElementById("wiz-ip-gw").value = found.gateway || "192.168.1.1";
+        document.getElementById("wiz-ip-dns").value = found.dns || "1.1.1.1,8.8.8.8";
+      }
+      toggleStaticFields();
+    }
+
+    async function applyIpConfig() {
+      const iface = document.getElementById("wiz-ip-iface").value;
+      const mode = document.getElementById("wiz-ip-mode").value;
+      const body = { interface: iface, mode };
+      if (mode === "static") {
+        body.ip_cidr = document.getElementById("wiz-ip-cidr").value.trim();
+        body.gateway = document.getElementById("wiz-ip-gw").value.trim();
+        body.dns = document.getElementById("wiz-ip-dns").value.trim();
+      }
+      try {
+        await apiFetch("/api/system/ip-config", {
+          method: "POST",
+          body: JSON.stringify(body),
+        });
+        showWizMsg("ok", tr("Applied {mode} IP configuration to {iface}!", { mode: mode.toUpperCase(), iface: isolateText(iface) }));
+        await loadNetworkStatus(false);
+      } catch (err) {
+        showWizMsg("err", tr("IP configuration failed: ") + err.message);
+      }
+    }
+
+    async function testAuxFromWizard() {
+      try {
+        await testAuxTone();
+        showWizMsg("ok", tr("Played test alarm tone on Raspberry Pi 2 3.5mm AUX output!"));
+      } catch (err) {
+        showWizMsg("err", tr("AUX test failed: ") + err.message);
+      }
+    }
+
+    // --- Versioning & Remote OTA Updates ---
+    async function loadVersionStatus() {
+      try {
+        const v = await apiFetch("/api/system/version");
+        renderVersionStatus(v);
+      } catch (_) {}
+    }
+
+    function renderVersionStatus(v) {
+      if (!v) return;
+      document.getElementById("version-badge").textContent = "v" + v.current_version;
+      const tag = document.getElementById("wiz-ver-tag");
+      if (tag) tag.textContent = `v${v.current_version} (${v.git_commit || "local"})`;
+      const repoEl = document.getElementById("ota-repo-url");
+      const branchEl = document.getElementById("ota-branch");
+      if (repoEl && !repoEl.value) repoEl.value = v.repo_url || "";
+      if (branchEl && v.branch) branchEl.value = v.branch;
+      const statusEl = document.getElementById("ota-status-text");
+      if (statusEl) {
+        statusEl.textContent = v.last_update_log || `Running v${v.current_version} (${v.last_update_status})`;
+      }
+    }
+
+    async function saveUpdateRepoConfig() {
+      try {
+        const v = await apiFetch("/api/system/update/config", {
+          method: "PUT",
+          body: JSON.stringify({
+            repo_url: document.getElementById("ota-repo-url").value.trim(),
+            branch: document.getElementById("ota-branch").value.trim() || "main",
+          }),
+        });
+        renderVersionStatus(v);
+        showWizMsg("ok", tr("Saved OTA update repository settings."));
+      } catch (err) {
+        showWizMsg("err", tr("Failed saving update repo: ") + err.message);
+      }
+    }
+
+    async function checkForUpdates() {
+      try {
+        const v = await apiFetch("/api/system/update/check", { method: "POST" });
+        renderVersionStatus(v);
+        showWizMsg(v.last_update_status === "error" ? "err" : "ok", v.last_update_log || tr("Update check complete."));
+      } catch (err) {
+        showWizMsg("err", tr("Update check failed: ") + err.message);
+      }
+    }
+
+    async function applyGitUpdate() {
+      try {
+        showWizMsg("ok", tr("Applying Git OTA update..."));
+        const v = await apiFetch("/api/system/update/apply", { method: "POST" });
+        renderVersionStatus(v);
+        showWizMsg("ok", v.last_update_log || tr("Update applied!"));
+      } catch (err) {
+        showWizMsg("err", tr("Git update failed: ") + err.message);
+      }
+    }
+
+    async function uploadOtaFile(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        showWizMsg("ok", tr("Uploading {filename}...", { filename: isolateText(file.name) }));
+        const res = await fetch("/api/system/update/upload", {
+          method: "POST",
+          headers: {
+            "X-API-Key": state.apiKey,
+            "X-Update-Filename": file.name,
+            "Content-Type": "application/octet-stream",
+          },
+          body: await file.arrayBuffer(),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const v = await res.json();
+        renderVersionStatus(v);
+        showWizMsg("ok", v.last_update_log || tr("OTA update installed!"));
+      } catch (err) {
+        showWizMsg("err", tr("OTA upload failed: ") + err.message);
+      } finally {
+        input.value = "";
+      }
+    }
+
+    // Boot
+    for (const id of ["pairing-grant", "paired-phone-grant"]) {
+      const form = document.getElementById(id);
+      form.querySelector(".paired-fields").append(document.getElementById("pairing-grant-fields").content.cloneNode(true));
+      form.addEventListener("change", (event) => {
+        if (event.target.name === "role") renderGrantChoices(form);
+        if (id === "pairing-grant" && !document.getElementById("pairing-image").hidden) {
+          pairingGeneration++;
+          clearPairingQr();
+          queuePairingRequest({ method: "DELETE" }).catch(() => {});
+          pairingStatus("Choose Generate QR to apply these permissions.");
+        }
+      });
+    }
+    document.getElementById("pairing-grant").addEventListener("submit", generatePairingQr);
+    document.getElementById("paired-phone-grant").addEventListener("submit", (event) => {
+      event.preventDefault();
+      updatePairedPhone("PUT", readPairingGrant(event.currentTarget));
+    });
+    document.getElementById("paired-phone").addEventListener("change", selectPairedPhone);
+    registerStaticCopy();
+    applyKioskLanguage();
+    document.getElementById("board-diagram").addEventListener("keydown", panBoardDiagram);
+    document.getElementById("board-image").addEventListener("error", () => {
+      document.getElementById("board-diagram").hidden = true;
+      document.getElementById("board-zoom").hidden = true;
+      document.getElementById("board-image-error").hidden = false;
+    });
+    document.getElementById("btn-pair").hidden = !["127.0.0.1", "localhost", "[::1]"].includes(window.location.hostname);
+    initApiKey();
+    updateClock();
+    setInterval(updateClock, 1000);
+    fetchSnapshot().then(connectWebSocket);
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Controller updates
+
+The controller compares the root `VERSION` file in a Git branch with the version installed on the Pi. Increase `VERSION` when publishing a controller update. Updating the controller does not update the Flutter app.
+
+1. Open the HDMI setup wizard and find the controller update controls.
+2. Enter the Git URL of a repository you control and the branch to use, usually `main`. Use HTTPS for a public repository and keep credentials out of the URL.
+3. Save the source and check for an update. When the expected version appears, apply it during a maintenance window. The Pi restarts the backend and DVR voice services after copying the update.
+4. Check the installed version and wait for the dashboard to reconnect.
+
+The updater keeps the controller's `.env`, SQLite data, Firebase credentials, DVR configuration, and sound files. Git updates apply only when the remote version is newer. You can upload a bundle of the current version to reinstall it. Older bundles are rejected. The updater installs changed dependencies before copying files. File copies run in place, so keep a Pi backup available in case an update is interrupted. An update runs code from the selected branch, so restrict who can write to that branch.
+
+The same workflow is available through the authenticated `/api/system/version` and `/api/system/update/*` endpoints. The Bruno collection includes the Git update requests for a local controller. Run `./push_remote_update.sh` with `FH_URL` and `FH_API_KEY` to upload a bundle over HTTPS. If your Cloudflare application uses Service Auth, also set `FH_CF_CLIENT_ID` and `FH_CF_CLIENT_SECRET` locally.

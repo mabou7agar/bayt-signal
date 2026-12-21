@@ -1,0 +1,17 @@
+meta {
+  name: Test saved alarm rule
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{mobileAdminUrl}}/api/v1/dvr/channels/0/trigger-alarm
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}

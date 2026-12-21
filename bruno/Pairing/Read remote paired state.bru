@@ -1,0 +1,16 @@
+meta {
+  name: Read remote paired state
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{cloudflareUrl}}/api/state
+  auth: none
+}
+
+headers {
+  X-API-Key: {{pairedDeviceToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}

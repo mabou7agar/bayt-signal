@@ -1,0 +1,23 @@
+meta {
+  name: Invite another phone
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{mobileAdminUrl}}/api/v1/pairing/invitations
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}
+
+body:json {
+  {
+    "label": "Guest phone"
+  }
+}

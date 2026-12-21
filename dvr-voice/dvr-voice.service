@@ -1,0 +1,20 @@
+[Unit]
+Description=AD-1A08 (Dahua XVR1A08) 8-Channel DVR Voice Alert Service
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=audio
+WorkingDirectory=/opt/father-home/dvr-voice
+ExecStart=/opt/father-home/dvr-voice/.venv/bin/python /opt/father-home/dvr-voice/main.py --config /opt/father-home/dvr-voice/config.yaml
+Restart=always
+RestartSec=3
+
+# Lightweight resource guardrails for Raspberry Pi 2 (1 GB RAM)
+Nice=5
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

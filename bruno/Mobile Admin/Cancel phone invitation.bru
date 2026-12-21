@@ -1,0 +1,17 @@
+meta {
+  name: Cancel phone invitation
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{mobileAdminUrl}}/api/v1/pairing/invitations
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}

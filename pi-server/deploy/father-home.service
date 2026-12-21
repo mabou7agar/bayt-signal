@@ -1,0 +1,18 @@
+[Unit]
+Description=Father System Home — Raspberry Pi 2 Relay & Alarm Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=gpio
+SupplementaryGroups=audio
+WorkingDirectory=/opt/father-home/pi-server
+EnvironmentFile=/opt/father-home/pi-server/.env
+ExecStart=/opt/father-home/pi-server/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

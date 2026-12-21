@@ -1,0 +1,43 @@
+# Local secrets (never commit)
+*.local.txt
+*.local.env
+.env
+.env.*
+!.env.example
+.impeccable/
+.update_staging/
+
+# Python / Pi Server
+pi-server/.venv/
+pi-server/data/
+pi-server/.env
+pi-server/firebase-service-account.json
+dvr-voice/.venv/
+dvr-voice/config.yaml
+dvr-voice/sounds/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Flutter
+mobile_app/.dart_tool/
+mobile_app/.packages
+mobile_app/build/
+mobile_app/.flutter-plugins
+mobile_app/.flutter-plugins-dependencies
+mobile_app/android/app/google-services.json
+mobile_app/ios/Runner/GoogleService-Info.plist
+mobile_app/android/local.properties
+mobile_app/android/key.properties
+mobile_app/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+mobile_app/ios/Flutter/Generated.xcconfig
+mobile_app/ios/Flutter/ephemeral/
+mobile_app/ios/Flutter/flutter_export_environment.sh
+mobile_app/ios/Runner/GeneratedPluginRegistrant.*
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+
+# OS
+.DS_Store

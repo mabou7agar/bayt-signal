@@ -1,0 +1,23 @@
+# Manage GPIO sensors
+
+In the mobile app, open **Sensors** and choose **Add sensor**. Enter a name, select the BCM input and sensor type, then set the trigger level and pull direction to match the circuit. The Pi lists available inputs and rejects reserved or assigned pins. New sensors start disarmed. Turn on monitoring from the sensor card when the input is ready.
+
+To remove a sensor, open its menu and choose **Remove sensor**. Confirm to stop monitoring that input and free the pin. The sensor stays removed after restart, and its activity remains in the log. Removing a sensor does not dismiss an alarm already in progress.
+
+The same controls are available in Arabic. Pi software and mobile app builds must both support sensor management.
+
+## API
+
+All three endpoints use the existing Pi authentication.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/v1/sensors/options` | `200` with `enabled` and the list of `available_pins` |
+| POST | `/api/v1/sensors` | `201` with the new sensor. A reserved or assigned pin returns `409`. An invalid request returns `422` |
+| DELETE | `/api/v1/sensors/{sensor_id}` | `204` if the sensor was removed or was already absent |
+
+Create requests take a sensor `name`, BCM `pin`, `sensor_type`, `active_high` and `pull_up`. The API returns `503` if GPIO is disabled on creation or the Pi cannot attach or release an input. Existing clients can still read sensors from `/api/state` and update monitoring through the existing sensor endpoint.
+
+The repository's `bruno` collection includes requests for an isolated mock Pi. Use the ID returned by **Add sensor** as `sensorId` when testing removal.
+
+The Pi seeds its built-in sensors once. Server versions released before sensor management seed any missing built-in sensor at startup. If you roll back to one of those versions, check the sensor list for restored defaults.

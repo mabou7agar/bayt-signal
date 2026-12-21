@@ -1,0 +1,32 @@
+meta {
+  name: Edit phone role
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{mobileAdminUrl}}/api/v1/pairing/devices/{{pairedPhoneId}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}
+
+body:json {
+  {
+    "label": "Guest phone",
+    "access": {
+      "role": "selected",
+      "relay_ids": [
+        1
+      ],
+      "sensor_ids": [
+        "sensor_door_main"
+      ]
+    }
+  }
+}

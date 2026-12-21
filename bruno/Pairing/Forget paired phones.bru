@@ -1,0 +1,15 @@
+meta {
+  name: Forget paired phones
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/pairing/devices
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}

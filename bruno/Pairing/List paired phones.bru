@@ -1,0 +1,14 @@
+meta {
+  name: List paired phones
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/pairing/devices
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}

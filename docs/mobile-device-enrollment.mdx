@@ -1,0 +1,16 @@
+# Add devices from a phone
+
+On a Full access phone, open **Settings → Paired phones → Pair another phone**. Name the phone and generate a setup QR. On the new phone, join the controller's home Wi-Fi and scan the QR or paste its setup link. The invite works for two minutes and can be used once. The new phone starts with **View only** access. To change its role or assign individual sensors and relays, return to **Paired phones** after it connects.
+
+The inviting phone can generate the QR through Cloudflare. The new phone first redeems it over the controller's local HTTPS connection. Each Full access phone manages its own pending invite. A new QR replaces that phone's prior invite, and removing its Full access invalidates any outstanding invite.
+
+For hardware, go to **Sensors → Add sensor** or **Settings → Add relay**. The relay form lists free BCM pins from the controller's configured output list. Select the installed module's pin and input polarity. The controller starts an added relay in the off state and keeps its configuration across reboots. Installed relays appear in device permissions and DVR camera rules.
+
+| Method | Endpoint | Result |
+| --- | --- | --- |
+| POST | `/api/v1/pairing/invitations` | Issues a View only invite for the Full access paired phone. Returns `setup_link`, QR `modules` including the quiet zone, and `valid_for_seconds`. |
+| DELETE | `/api/v1/pairing/invitations` | Cancels the current invite for the calling phone. Returns `204`. |
+| GET | `/api/v1/relays/options` | Lists the BCM pins available for relay outputs. |
+| POST | `/api/v1/relays` | Adds an output in the off state. Returns `201`, `409` for an unavailable pin, or `503` when GPIO initialization fails. |
+
+The controller uses `RELAY_OUTPUT_PINS` for the relay pin list. It starts empty. Set it on the Pi to a JSON array of BCM numbers already wired to additional relay inputs, then restart Father Home. Existing sensors and relays reserve their pins. Use the Bruno **Mobile Admin** requests to verify enrollment against mock hardware. Set `mobileAdminUrl` and `mobileAdminToken` as described in [Mobile DVR settings](./mobile-dvr.mdx).

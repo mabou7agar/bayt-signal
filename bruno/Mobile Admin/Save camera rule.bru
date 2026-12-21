@@ -1,0 +1,33 @@
+meta {
+  name: Save camera rule
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{mobileAdminUrl}}/api/v1/dvr/channels/0
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}
+
+body:json {
+  {
+    "name": "Front gate",
+    "enabled": true,
+    "tts_fallback": "Motion at the front gate",
+    "triggers_alarm": true,
+    "alarm_relay_id": 2,
+    "alarm_mode": "pulse",
+    "alarm_delay_seconds": 2,
+    "alarm_on_seconds": 5,
+    "alarm_off_seconds": 3,
+    "alarm_repeat_count": 2,
+    "alarm_stop_after_seconds": 20
+  }
+}

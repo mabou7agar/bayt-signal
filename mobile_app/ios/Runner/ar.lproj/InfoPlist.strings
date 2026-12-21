@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "إشارة البيت";
+"CFBundleName" = "إشارة البيت";
+"NSCameraUsageDescription" = "امسح رمز الإعداد على شاشة وحدة التحكم المنزلية.";
+"NSLocalNetworkUsageDescription" = "اتصل بوحدة التحكم المنزلية على الشبكة نفسها.";

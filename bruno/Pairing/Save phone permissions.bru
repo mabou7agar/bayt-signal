@@ -1,0 +1,26 @@
+meta {
+  name: Save phone permissions
+  type: http
+  seq: 7
+}
+
+put {
+  url: {{baseUrl}}/api/v1/pairing/devices/{{pairedPhoneId}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "label": "Guest phone",
+    "access": {
+      "role": "selected",
+      "relay_ids": [1],
+      "sensor_ids": ["sensor_door_main"]
+    }
+  }
+}

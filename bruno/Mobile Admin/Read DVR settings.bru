@@ -1,0 +1,17 @@
+meta {
+  name: Read DVR settings
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{mobileAdminUrl}}/api/v1/dvr/config
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}

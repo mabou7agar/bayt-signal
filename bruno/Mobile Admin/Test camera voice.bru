@@ -1,0 +1,23 @@
+meta {
+  name: Test camera voice
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{mobileAdminUrl}}/api/v1/dvr/test-voice
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}
+
+body:json {
+  {
+    "channel": 0
+  }
+}

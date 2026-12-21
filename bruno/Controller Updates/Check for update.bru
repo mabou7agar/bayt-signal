@@ -1,0 +1,15 @@
+meta {
+  name: Check for update
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/system/update/check
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}

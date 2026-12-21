@@ -1,0 +1,17 @@
+meta {
+  name: List available relay pins
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{mobileAdminUrl}}/api/v1/relays/options
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{mobileAdminToken}}
+  CF-Access-Client-Id: {{cfAccessClientId}}
+  CF-Access-Client-Secret: {{cfAccessClientSecret}}
+}

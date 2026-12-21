@@ -1,0 +1,153 @@
+# Father System Home — AD-1A08 (Dahua XVR1A08 OEM) 8-Channel DVR Voice Alert Config
+
+dvr:
+  ip: "192.0.2.10"
+  port: 80
+  username: ""
+  password: ""
+  # Event codes to subscribe to (Dahua HTTP EventManager API)
+  codes:
+    - "VideoMotion"
+  # Reconnect exponential backoff bounds (seconds) when DVR reboots or drops stream
+  reconnect_min_seconds: 2.0
+  reconnect_max_seconds: 60.0
+  connect_timeout_seconds: 10.0
+  read_timeout_seconds: 90.0
+
+alerts:
+  # Per-channel cooldown (seconds) to avoid repeating alerts during continuous motion
+  cooldown_seconds: 5.0
+  # Maximum pending alerts in playback queue (drops oldest/excess if flooded)
+  max_queue_size: 16
+  # Skip queuing the same channel if it is already waiting in the playback queue
+  dedupe_queued_channels: true
+
+audio:
+  # ALSA output device ("default" uses ALSA dmix so Father Home alarm & DVR voice share 3.5mm AUX cleanly)
+  # Use "plughw:0,0" if you want direct hardware access to the Pi 2 3.5mm jack
+  output_device: "default"
+  # Volume (0-100) applied via amixer on startup on Raspberry Pi
+  volume_percent: 90
+  # Fallback espeak-ng settings when an audio file for a channel is missing
+  tts_voice: "en"
+  tts_speed_wpm: 155
+  # Set true for silent testing on dev machines without speakers
+  dry_run: false
+
+# 8-Channel Mapping (Dahua index 0..7 -> Camera 1..8)
+# Each camera can specify its own Relay (1-4), Mode (continuous | pulse), Delay, ON/OFF periods,
+# Repeat count (0 = infinite), and Auto-Stop period (0 = stay active until Snooze/Close).
+channels:
+  0:
+    name: "Front Gate"
+    enabled: true
+    audio_file: "./sounds/ch0_front_gate.wav"
+    tts_fallback: "Motion detected at Camera 1, Front Gate"
+    alarm_rule:
+      relay_id: 4
+      mode: "continuous"       # continuous | pulse
+      delay_seconds: 0.0       # wait N seconds before energizing relay
+      on_seconds: 5.0          # pulse ON period (used when mode=pulse)
+      off_seconds: 3.0         # pulse OFF pause (used when mode=pulse)
+      repeat_count: 0          # 0 = repeat until snoozed/stopped/auto-stop
+      stop_after_seconds: 0.0  # 0 = continuous until Snooze or Close
+  1:
+    name: "Main Entrance"
+    enabled: true
+    audio_file: "./sounds/ch1_main_entrance.wav"
+    tts_fallback: "Motion detected at Camera 2, Main Entrance"
+    alarm_rule:
+      relay_id: 4
+      mode: "pulse"
+      delay_seconds: 0.0
+      on_seconds: 5.0
+      off_seconds: 3.0
+      repeat_count: 3
+      stop_after_seconds: 60.0
+  2:
+    name: "Driveway"
+    enabled: true
+    audio_file: "./sounds/ch2_driveway.wav"
+    tts_fallback: "Motion detected at Camera 3, Driveway"
+    alarm_rule:
+      relay_id: 2
+      mode: "continuous"
+      delay_seconds: 0.0
+      on_seconds: 5.0
+      off_seconds: 3.0
+      repeat_count: 0
+      stop_after_seconds: 120.0
+  3:
+    name: "Backyard"
+    enabled: true
+    audio_file: "./sounds/ch3_backyard.wav"
+    tts_fallback: "Motion detected at Camera 4, Backyard"
+    alarm_rule:
+      relay_id: 4
+      mode: "continuous"
+      delay_seconds: 0.0
+      on_seconds: 5.0
+      off_seconds: 3.0
+      repeat_count: 0
+      stop_after_seconds: 0.0
+  4:
+    name: "Side Passage"
+    enabled: true
+    audio_file: "./sounds/ch4_side_passage.wav"
+    tts_fallback: "Motion detected at Camera 5, Side Passage"
+    alarm_rule:
+      relay_id: 4
+      mode: "continuous"
+      delay_seconds: 0.0
+      on_seconds: 5.0
+      off_seconds: 3.0
+      repeat_count: 0
+      stop_after_seconds: 0.0
+  5:
+    name: "Garage"
+    enabled: true
+    audio_file: "./sounds/ch5_garage.wav"
+    tts_fallback: "Motion detected at Camera 6, Garage"
+    alarm_rule:
+      relay_id: 3
+      mode: "pulse"
+      delay_seconds: 2.0
+      on_seconds: 4.0
+      off_seconds: 2.0
+      repeat_count: 5
+      stop_after_seconds: 60.0
+  6:
+    name: "Staircase"
+    enabled: true
+    audio_file: "./sounds/ch6_staircase.wav"
+    tts_fallback: "Motion detected at Camera 7, Staircase"
+    alarm_rule:
+      relay_id: 4
+      mode: "continuous"
+      delay_seconds: 0.0
+      on_seconds: 5.0
+      off_seconds: 3.0
+      repeat_count: 0
+      stop_after_seconds: 0.0
+  7:
+    name: "Roof Terrace"
+    enabled: true
+    audio_file: "./sounds/ch7_roof_terrace.wav"
+    tts_fallback: "Motion detected at Camera 8, Roof Terrace"
+    alarm_rule:
+      relay_id: 4
+      mode: "continuous"
+      delay_seconds: 0.0
+      on_seconds: 5.0
+      off_seconds: 3.0
+      repeat_count: 0
+      stop_after_seconds: 0.0
+
+# Optional Bridge to Father System Home (pi-server on localhost:8000)
+# Enable this if you also want selected DVR camera channels to fire Relay 4 + Flutter FCM alarm notifications!
+father_home_bridge:
+  enabled: false
+  base_url: "http://127.0.0.1:8000"
+  api_key: ""
+  # Channel indices (0..7) that should also trigger the Father System Home alarm & mobile push
+  trigger_alarm_channels: []

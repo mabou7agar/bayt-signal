@@ -1,0 +1,19 @@
+# Mobile DVR settings
+
+Open **Settings → DVR settings** (**الإعدادات ← إعدادات مسجّل الكاميرات**) on a Full access phone. On **Connection and audio**, set the DVR's private IPv4 address, HTTP port, and login. When changing the address, port, or username, re-enter any saved DVR password. This page also sets the alert cooldown, voice volume, speech voice and speed, and enables motion relay routing.
+
+Choose a camera to set its name, voice alerts and spoken fallback, relay assignment, and continuous or pulsed alarm timing. Each camera saves independently. The audio output and installed sound files continue to use the Pi's local configuration.
+
+**Test voice** uses the saved camera configuration. **Test alarm** asks for confirmation before activating the saved relay rule. If the Pi saves a change but cannot restart the DVR listener, restart that service from the Pi to apply it.
+
+| Method | Endpoint | Result |
+| --- | --- | --- |
+| GET | `/api/v1/dvr/config` | Reads mobile DVR settings and camera rules. The password stays write-only. |
+| PATCH | `/api/v1/dvr/config` | Saves connection, audio, and motion routing options. |
+| PATCH | `/api/v1/dvr/channels/{channel}` | Replaces the options for one camera. Channels use zero-based indexes 0–7. |
+| POST | `/api/v1/dvr/test-voice` | Tests the saved voice alert for the supplied channel. |
+| POST | `/api/v1/dvr/channels/{channel}/trigger-alarm` | Activates the saved alarm rule for one camera. |
+
+The owner API key also grants DVR access. Phone management requires a Full access pairing or the HDMI console. The API returns `403` for insufficient access, `409` when a connection change requires the password, and `422` for fields that fail validation.
+
+For the Bruno **Mobile Admin** requests, set `mobileAdminUrl` to the paired LAN HTTPS or Cloudflare origin and `mobileAdminToken` to a Full access device token. Set `pairedPhoneId` to the target phone's `id` from **List phones**. Cloudflare requests also use `cfAccessClientId` and `cfAccessClientSecret` from that connection. Keep credentials in a private environment. Run playback and relay tests on the mock controller when validating changes.

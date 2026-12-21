@@ -1,0 +1,20 @@
+# Remote SSH through Cloudflare Access
+
+Use an SSH hostname on the existing controller tunnel, such as `ssh-pi.example.com`. This setup uses your Cloudflare login and the Pi's existing SSH account and public key. It uses the tunnel's outbound connection and requires no router port forwarding.
+
+1. In Cloudflare Zero Trust, create a **Self-hosted** Access application for the SSH hostname. Add an **Allow** policy for the exact email addresses of the Pi administrators. Use a separate application from the mobile API so the phone service token cannot grant shell access.
+2. Open your Pi tunnel in **Networking → Tunnels**. Add a **Published application** route for the same hostname with service type **SSH** and destination `127.0.0.1:22`.
+3. On your computer, install `cloudflared`. Add the following to `~/.ssh/config`, replacing the hostname and SSH username with your own. Use the absolute path from `command -v cloudflared` if your SSH client cannot find it.
+
+```ssh-config
+Host bayt-pi
+  HostName ssh-pi.example.com
+  User your-pi-user
+  ProxyCommand cloudflared access ssh --hostname %h
+```
+
+Run `ssh bayt-pi`. Your browser opens for Cloudflare authentication, then the Pi verifies your SSH key. On the first connection, check the displayed host-key fingerprint against the Pi's known fingerprint from a trusted local session.
+
+From an unauthenticated session, verify that the SSH hostname prompts for the Cloudflare login. Then connect from outside your home network and run `hostname` to verify that you reached the Pi.
+
+[Cloudflare's SSH setup guide](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/use-cases/ssh/ssh-cloudflared-authentication/)

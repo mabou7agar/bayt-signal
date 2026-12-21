@@ -1,0 +1,58 @@
+# Pair a phone with the controller
+
+1. Connect your phone to the same home network as the controller.
+2. On the controller display, open the **Pair phone** QR icon in the header. Name the phone, choose its access role, and select **Generate QR**.
+3. In the app, tap **Scan setup QR**, scan the displayed QR, and confirm the controller address.
+
+The QR is valid for two minutes and can be used once. If it expires, choose **Generate QR** on the display. Closing the pairing dialog cancels an unused QR. Pairing again leaves earlier phone credentials active. Use **Forget paired phones** to revoke all QR connections and their push registrations, then pair the phones you still use. Existing manual connections stay available under **Settings → Manual connection**.
+
+## Phone permissions
+
+On the controller display, open **Pair phone → Manage paired phones** to change a phone's role, rename it, or revoke its individual connection. A paired phone with **Full access** can do the same from **Settings → Paired phones**, over Wi-Fi or Cloudflare. Existing paired phones keep their prior role. New codes default to **View only**.
+
+A Full access phone can also issue a QR from **Settings → Paired phones → Pair another phone**. The new phone scans the code on the home network and starts with **View only** access. [Add devices from a phone](./mobile-device-enrollment.mdx)
+
+| Role | Access |
+| --- | --- |
+| View only | See sensor and relay states, alarms and recent activity. |
+| Selected devices | Switch the assigned relays and arm or disarm the assigned sensors. Assigning an alarm relay also grants control of that relay when it is sounding. |
+| Settings access | Rename relays, add or remove sensors, change sensor settings and configure the AUX alarm speaker. |
+| Full access | Control all app devices and alarms, manage paired phones, and configure DVR and controller settings available through the app. |
+
+Phone roles apply on the LAN and through Cloudflare. The controller console handles system maintenance. Each phone can still change its own app preferences and view the offline GPIO reference. Manual connections using the owner API key retain their existing access.
+
+A QR is scanned on the home network. When the controller provisions Cloudflare remote access, the app uses its Cloudflare hostname and can fall back to direct access on the home network. Scan a new QR to add remote access to a phone that was paired earlier. If the controller's LAN address changes, pair again to update the address used for local access.
+
+## Cloudflare remote access
+
+Keep the controller's main service bound to loopback behind a Cloudflare Tunnel and require Cloudflare Access on the public hostname. Set `PAIRING_REMOTE_ORIGIN` to that HTTPS origin. Set `PAIRING_REMOTE_CLIENT_ID` and `PAIRING_REMOTE_CLIENT_SECRET` to the Service Auth credential for this controller's Access application, and keep `REQUIRE_CF_ACCESS=true`. Scope the service token to this application because the controller provisions it to paired phones. [Cloudflare Service Auth documentation](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/)
+
+The one-time LAN redemption sends the remote connection settings over the controller's trusted HTTPS listener. The QR itself contains the local setup address, trust certificate, and one-time code. The same revocable device token authorizes mobile operations over the tunnel. Keep `PAIRING_REMOTE_ORIGIN` empty for local-only pairing.
+
+If a paired phone is lost, use **Forget paired phones** and rotate the controller's Cloudflare service token. Update the controller with the new credential before re-pairing the remaining phones.
+
+## Local service
+
+The controller serves paired phones through HTTPS on port `8443` by default. The QR contains a one-time code and the controller's public local trust certificate. The phone saves that certificate and a separate device credential in secure storage. The controller renews the HTTPS certificate under the same local authority. If that authority is lost or replaced, pair the phones again. The regular remote tunnel still uses its existing authentication. Pairing accepts private IPv4 interfaces. Set `PAIRING_HOST` if the controller needs to bind to a specific interface, or set `PAIRING_ENABLED=false` to disable the local service.
+
+| Method | Endpoint | Result |
+| --- | --- | --- |
+| POST | `/api/v1/pairing/session` | Authenticated HDMI console only. Accepts a phone label and access profile, and returns the QR image and lifetime. |
+| DELETE | `/api/v1/pairing/session` | Authenticated HDMI console only. Cancels the current code. |
+| POST | `/api/v1/pairing/redeem` | Local HTTPS only. Accepts a `code` and optional `include_remote`. Returns a device token and remote connection settings when requested and configured. Expired or used codes return `410`. |
+| DELETE | `/api/v1/pairing/devices` | Authenticated HDMI console only. Revokes paired devices and returns `204`. |
+| GET | `/api/v1/pairing/devices` | HDMI console or Full access paired phone. Lists paired phones and role assignments. For a paired phone, `X-Current-Paired-Phone` identifies the caller's entry. |
+| PUT | `/api/v1/pairing/devices/{device_id}` | HDMI console or Full access paired phone. Replaces the phone's label and access profile. |
+| DELETE | `/api/v1/pairing/devices/{device_id}` | HDMI console or Full access paired phone. Revokes one phone and returns `204`. |
+
+The repository's `bruno` collection includes these requests for an isolated mock controller. Run the mock with `PAIRING_HOST=127.0.0.1`. Decode the QR image to obtain its `code` query value, then set the Bruno `pairingCode` variable. For HTTPS tests, use the mock database's `pairing/ca.pem` as a custom CA in the test client.
+
+For the **Read remote paired state** request, set `cloudflareUrl` to the remote origin. Use the redemption token as `pairedDeviceToken` and enter `cfAccessClientId` and `cfAccessClientSecret` in a private environment.
+
+Use a test phone's `id` from **List paired phones** as `pairedPhoneId` for permission and revocation requests.
+
+Using the owner API key away from the console returns `403` on phone management requests.
+
+If a local firewall is enabled, allow the configured pairing port from the home network.
+
+When generating the iOS Runner project, add `Runner/ar.lproj/InfoPlist.strings` as an Arabic localization of `InfoPlist.strings` in Runner's **Copy Bundle Resources** phase. iOS uses the phone's language for camera and local network permission prompts.
