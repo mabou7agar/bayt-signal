@@ -97,6 +97,7 @@ class AppRuntime:
             volume_percent=settings.aux_alarm_volume,
             data_dir=data_dir,
             dry_run=settings.aux_alarm_dry_run,
+            db=self.db,
         )
         self.alarm_service = AlarmService(
             relay_service=self.relay_service,
@@ -411,7 +412,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     )
     async def update_aux_alarm(body: AuxAlarmConfigUpdate) -> AuxAlarmStatus:
         rt = get_runtime()
-        rt.aux_audio_service.configure(
+        volume_saved = await rt.aux_audio_service.configure(
             enabled=body.enabled,
             volume_percent=body.volume_percent,
             audio_device=body.audio_device,
@@ -434,6 +435,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             ),
         )
         await rt.broadcast_snapshot("state_update")
+        if not volume_saved:
+            raise HTTPException(status_code=503, detail="Could not adjust volume on the Pi Headphones output")
         return AuxAlarmStatus(**rt.aux_audio_service.get_status())
 
     @app.post(
@@ -443,6 +446,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     async def test_aux_alarm() -> dict:
         rt = get_runtime()
         result = await rt.aux_audio_service.play_test_tone()
+        if not result["played"]:
+            raise HTTPException(status_code=503, detail=result["error"])
         rt.db.add_event(
             category="alarm",
             action="aux_test",

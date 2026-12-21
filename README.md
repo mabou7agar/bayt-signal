@@ -94,6 +94,8 @@ flutter run
 
 - [Controller updates](docs/controller-updates.mdx)
 - [Remote SSH through Cloudflare Access](docs/remote-ssh.mdx)
+- [Alarm notifications with the app closed](docs/alarm-notifications.mdx)
+- [AUX alarm volume](docs/aux-alarm.mdx)
 
 ## License
 

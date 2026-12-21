@@ -225,10 +225,7 @@ class SystemController extends ChangeNotifier {
       notifyListeners();
 
       _openWebSocket();
-      final token = await NotificationService.getFcmToken();
-      if (token != null) {
-        unawaited(_registerFcmToken(token));
-      }
+      unawaited(registerCurrentFcmToken());
     } catch (e) {
       _lastError =
           !_config.isPaired
@@ -357,7 +354,20 @@ class SystemController extends ChangeNotifier {
     if (_api == null) return;
     try {
       await _api!.registerFcmToken(token);
-    } catch (_) {}
+    } on ApiException catch (error) {
+      debugPrint('Push token registration returned HTTP ${error.statusCode}.');
+    } on Exception catch (error) {
+      debugPrint('Push token registration failed: ${error.runtimeType}.');
+    }
+  }
+
+  Future<void> registerCurrentFcmToken() async {
+    final connection = _api;
+    if (connection == null) return;
+    final token = await NotificationService.getFcmToken();
+    if (token != null && identical(connection, _api)) {
+      await _registerFcmToken(token);
+    }
   }
 
   Future<void> refresh() => _refreshSnapshot();

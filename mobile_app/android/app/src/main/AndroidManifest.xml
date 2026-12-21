@@ -30,10 +30,15 @@
             </intent-filter>
         </activity>
 
-        <!-- High-priority FCM default channel fallback -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_bayt_alarm" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="father_home_alarm_channel" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"
+            android:exported="false" />
 
         <meta-data
             android:name="flutterEmbedding"

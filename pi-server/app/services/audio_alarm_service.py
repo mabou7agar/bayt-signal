@@ -11,7 +11,11 @@ import subprocess
 import wave
 from typing import Optional
 
+from ..database import Database
+from .alsa_audio import PI_HEADPHONES_DEVICE, resolve_audio_device, set_playback_volume
+
 logger = logging.getLogger(__name__)
+_VOLUME_SETTING = "aux_alarm_volume"
 
 
 def generate_siren_wav(output_path: str, duration_seconds: float = 2.4, sample_rate: int = 22050) -> str:
@@ -68,16 +72,24 @@ class AuxAudioAlarmService:
     def __init__(
         self,
         enabled: bool = True,
-        audio_device: str = "default",
+        audio_device: str = "auto",
         sound_path: str = "",
         volume_percent: int = 90,
         data_dir: str = "./data",
         dry_run: bool = False,
+        db: Database | None = None,
     ) -> None:
         self._enabled = enabled
-        self._audio_device = audio_device.strip() or "default"
+        self._audio_device = resolve_audio_device(audio_device)
         self._custom_sound_path = sound_path.strip()
+        self._db = db
+        saved_volume = db.get_setting(_VOLUME_SETTING) if db is not None else None
         self._volume_percent = max(0, min(100, volume_percent))
+        if saved_volume is not None:
+            try:
+                self._volume_percent = max(0, min(100, int(saved_volume)))
+            except ValueError:
+                logger.warning("Ignoring invalid saved AUX volume")
         self._data_dir = data_dir
         self._dry_run = dry_run
 
@@ -127,41 +139,32 @@ class AuxAudioAlarmService:
             "player_available": self._resolve_player_command(self.active_sound_path) is not None,
         }
 
-    def configure(
+    async def configure(
         self,
         enabled: Optional[bool] = None,
         volume_percent: Optional[int] = None,
         audio_device: Optional[str] = None,
-    ) -> dict:
-        if enabled is not None:
-            self._enabled = bool(enabled)
-        if volume_percent is not None:
-            self._volume_percent = max(0, min(100, int(volume_percent)))
-            self._apply_alsa_volume()
-        if audio_device is not None and audio_device.strip():
-            self._audio_device = audio_device.strip()
-        return self.get_status()
+    ) -> bool:
+        async with self._lock:
+            device_override = audio_device.strip() if audio_device else ""
+            device = resolve_audio_device(device_override) if device_override else self._audio_device
+            volume = self._volume_percent if volume_percent is None else max(0, min(100, volume_percent))
+            if enabled is not None:
+                self._enabled = bool(enabled)
+            if volume_percent is not None or device_override:
+                applied = await self._apply_volume(device, volume)
+                if volume_percent is not None and device == PI_HEADPHONES_DEVICE and not applied:
+                    return False
+            if volume_percent is not None and self._db is not None:
+                self._db.set_setting(_VOLUME_SETTING, str(volume))
+            self._audio_device = device
+            self._volume_percent = volume
+            return True
 
-    def _apply_alsa_volume(self) -> None:
-        """Best-effort Raspberry Pi 2 3.5mm AUX volume adjustment via amixer."""
-        if self._dry_run or platform.system().lower() != "linux":
-            return
-        amixer = shutil.which("amixer")
-        if not amixer:
-            return
-        for control in ("Headphone", "PCM", "Master"):
-            try:
-                res = subprocess.run(
-                    [amixer, "sset", control, f"{self._volume_percent}%"],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    timeout=2,
-                    check=False,
-                )
-                if res.returncode == 0:
-                    return
-            except Exception:
-                continue
+    async def _apply_volume(self, device: str, volume: int) -> bool:
+        if self._dry_run or platform.system() != "Linux":
+            return True
+        return await asyncio.to_thread(set_playback_volume, device, volume)
 
     def _resolve_player_command(self, filepath: str) -> Optional[list[str]]:
         ext = os.path.splitext(filepath)[1].lower()
@@ -174,15 +177,18 @@ class AuxAudioAlarmService:
                     cmd.extend(["-D", self._audio_device])
                 cmd.append(filepath)
                 return cmd
-            if shutil.which("paplay") and ext == ".wav":
-                return ["paplay", filepath]
             if ext == ".mp3" and shutil.which("mpg123"):
-                return ["mpg123", "-q", filepath]
-            if shutil.which("ffplay"):
+                cmd = ["mpg123", "-q"]
+                if self._audio_device != "default":
+                    cmd.extend(["-o", "alsa", "-a", self._audio_device])
+                return [*cmd, filepath]
+            if self._audio_device == "default" and ext == ".wav" and shutil.which("paplay"):
+                return ["paplay", filepath]
+            if self._audio_device == "default" and shutil.which("ffplay"):
                 return ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", filepath]
         elif sys_name == "darwin":
             if shutil.which("afplay"):
-                vol = max(0.05, self._volume_percent / 100.0)
+                vol = self._volume_percent / 100.0
                 return ["afplay", "-v", f"{vol:.2f}", filepath]
 
         return None
@@ -195,7 +201,7 @@ class AuxAudioAlarmService:
             if self._is_playing and self._loop_task and not self._loop_task.done():
                 return
 
-            self._apply_alsa_volume()
+            await self._apply_volume(self._audio_device, self._volume_percent)
             self._is_playing = True
             self._loop_task = asyncio.create_task(self._playback_loop())
             logger.info("AUX audio alarm loop started (device=%s, dry_run=%s)", self._audio_device, self._dry_run)
@@ -216,18 +222,32 @@ class AuxAudioAlarmService:
         logger.info("AUX audio alarm stopped")
 
     async def play_test_tone(self) -> dict:
-        """Plays a single short alarm burst on the AUX output to verify speaker wiring."""
+        """Plays the configured alarm sound once on the AUX output."""
         sound_file = self.active_sound_path
         if self._dry_run:
             logger.info("[AUX DRY-RUN] Played test tone from %s", sound_file)
             return {"played": True, "dry_run": True, "sound_file": os.path.basename(sound_file)}
 
-        cmd = self._resolve_player_command(sound_file)
-        if not cmd:
-            return {"played": False, "dry_run": False, "error": "No audio player (aplay/afplay/ffplay) found"}
-
-        self._apply_alsa_volume()
-        await asyncio.to_thread(self._run_single_blocking, cmd)
+        async with self._lock:
+            if self._is_playing:
+                return {"played": False, "dry_run": False, "error": "The AUX siren is already playing"}
+            cmd = self._resolve_player_command(sound_file)
+            if not cmd:
+                return {"played": False, "dry_run": False, "error": "No player for the configured AUX output"}
+            await self._apply_volume(self._audio_device, self._volume_percent)
+        try:
+            result = await asyncio.to_thread(
+                subprocess.run,
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=30,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return {"played": False, "dry_run": False, "error": "AUX test playback failed"}
+        if result.returncode != 0:
+            return {"played": False, "dry_run": False, "error": "The audio player could not play the AUX tone"}
         return {"played": True, "dry_run": False, "sound_file": os.path.basename(sound_file)}
 
     def _terminate_process(self) -> None:

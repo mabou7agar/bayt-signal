@@ -1,0 +1,7 @@
+# AUX alarm volume
+
+In **Relays** (**المرحّلات**), use the AUX speaker slider to set the siren volume at the Pi. **Test AUX** plays a short tone without energizing an alarm relay. The controller applies volume changes to the active ALSA card and remembers the selected level after a restart.
+
+New installations use `AUX_AUDIO_DEVICE=auto`. On Raspberry Pi OS with a separate analog card, both `auto` and the old `default` setting select `sysdefault:CARD=Headphones`. An explicitly named device takes precedence. The installer retains the legacy analog routing control for older images.
+
+For the named analog card, `amixer -M -D hw:CARD=Headphones sget PCM` reports the hardware level. The speaker or amplifier connected to the jack has its own gain. Android and iPhone alarm notifications use the phone's audio settings.

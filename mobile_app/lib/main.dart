@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -15,6 +17,12 @@ Future<void> main() async {
   await controller.init();
 
   runApp(FatherHomeApp(controller: controller));
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(
+      NotificationService.requestPermissions()
+          .then((_) => controller.registerCurrentFcmToken()),
+    );
+  });
 }
 
 class FatherHomeApp extends StatelessWidget {
