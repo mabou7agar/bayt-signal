@@ -62,7 +62,7 @@ echo "==> [1/5] Fixing locale & checking disk space..."
 df -h /
 
 echo ""
-echo "==> [2/5] Installing Father System Home backend (pi-server)..."
+echo "==> [2/5] Installing the controller, including the AUX alarm on the 3.5mm output..."
 bash "${ROOT_DIR}/pi-server/deploy/install_pi2.sh" --console-kiosk
 
 echo ""

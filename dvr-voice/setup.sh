@@ -13,12 +13,14 @@ sudo apt-get install -y python3 python3-venv python3-pip mpg123 alsa-utils espea
 echo "==> Adding ${SERVICE_USER} to audio group..."
 sudo usermod -aG audio "${SERVICE_USER}" || true
 
-echo "==> Forcing Raspberry Pi 2 audio output to 3.5mm AUX headphone jack..."
-amixer cset numid=3 1 >/dev/null 2>&1 || true
-if command -v raspi-config >/dev/null 2>&1; then
-  sudo raspi-config nonint do_audio 1 >/dev/null 2>&1 || true
+# The legacy route control is unnecessary on boards with a distinct analog card.
+if [[ ! -e /proc/asound/Headphones ]]; then
+  sudo amixer cset numid=3 1 >/dev/null 2>&1 || true
+  if command -v raspi-config >/dev/null 2>&1; then
+    sudo raspi-config nonint do_audio 1 >/dev/null 2>&1 || true
+  fi
+  amixer sset Headphone 90% >/dev/null 2>&1 || amixer sset PCM 90% >/dev/null 2>&1 || true
 fi
-amixer sset Headphone 90% >/dev/null 2>&1 || amixer sset PCM 90% >/dev/null 2>&1 || true
 
 echo "==> Copying dvr-voice application to ${APP_DIR}..."
 sudo mkdir -p "${APP_DIR}/sounds"

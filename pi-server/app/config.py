@@ -40,7 +40,7 @@ class Settings(BaseSettings):
 
     # Raspberry Pi 2 3.5mm AUX Audio Alarm Output
     aux_alarm_enabled: bool = True
-    aux_audio_device: str = "default"  # e.g., "default" or "plughw:0,0" for Pi 2 3.5mm jack
+    aux_audio_device: str = "auto"  # Prefer the Pi's named analog card when available.
     aux_alarm_sound_path: str = ""  # Optional custom .wav or .mp3 path; auto-generates siren WAV if blank
     aux_alarm_volume: int = Field(default=90, ge=0, le=100)
     aux_alarm_dry_run: bool = False

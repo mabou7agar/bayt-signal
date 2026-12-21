@@ -39,8 +39,9 @@ if [ -f "${ENV_FILE}" ]; then
   API_KEY=$(sed -n '/^API_KEY=/{s/^API_KEY=//;p;q;}' "${ENV_FILE}" | tr -d '\r"' | tr -d "'")
 fi
 
-# Keep audio on 3.5mm AUX jack even when HDMI display is plugged in
-amixer cset numid=3 1 >/dev/null 2>&1 || true
+if [[ ! -e /proc/asound/Headphones ]]; then
+  amixer cset numid=3 1 >/dev/null 2>&1 || true
+fi
 
 KIOSK_URL="http://127.0.0.1:8000/kiosk"
 if [ -n "${API_KEY}" ]; then

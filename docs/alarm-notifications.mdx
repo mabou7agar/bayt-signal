@@ -1,0 +1,9 @@
+# Alarm notifications with the app closed
+
+Bayt Signal uses Firebase Cloud Messaging to deliver alarm events when the phone has left the app. The phone needs internet access, notification permission, and a saved connection to the controller. Open Bayt Signal after installing it and connect once so it can register the phone.
+
+On Android, use the phone settings to allow Bayt Signal notifications on the lock screen. Where available, enable **Full-screen notifications** for Bayt Signal to allow a full-screen alert while the screen is locked. Android may show a heads-up notification while the phone is in use. After **Force stop** in Android Settings, reopen the app to resume message delivery.
+
+On iPhone, enable **Lock Screen** and **Sounds** for Bayt Signal in Notifications. Allow **Time Sensitive Notifications** if available. An iPhone build needs Apple's Push Notifications capability, a provisioning profile for that app ID that grants `aps-environment`, and an APNs authentication key configured for the matching Firebase iOS app. In a generated Flutter iOS wrapper, keep the repository's `Runner/AppDelegate.swift` and merge the repository's `Runner/Info.plist` settings into the generated file. Keep the generated scene configuration. Turning on the Push Notifications capability in Xcode sets up the signing entitlement for a push-capable Apple team.
+
+iPhone display and sound depend on the phone's notification and Focus settings. Alerts that override Silent mode and Focus require Apple's separately approved Critical Alerts entitlement and the user's permission. A scheduled clock alarm is a different system feature from a push sent when a DVR or PIR detects motion.

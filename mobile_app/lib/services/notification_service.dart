@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show PlatformDispatcher;
 
@@ -18,6 +19,7 @@ const String _iosArabicAlarmCategory = 'ALARM_CATEGORY_AR';
 const int kAlarmNotificationId = 9001;
 const String kActionSnooze = 'snooze';
 const String kActionDismiss = 'dismiss';
+const String _androidAlarmIcon = 'ic_stat_bayt_alarm';
 
 /// Handles FCM messages received while the app is in the background or terminated.
 @pragma('vm:entry-point')
@@ -25,7 +27,15 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await Firebase.initializeApp();
-  } catch (_) {}
+  } on FirebaseException catch (error) {
+    if (error.code != 'duplicate-app') rethrow;
+  }
+  // APNs already presents visible alerts while iOS is in the background.
+  if (Platform.isIOS && message.notification != null) return;
+  if (Platform.isAndroid) {
+    await NotificationService._initializeLocal();
+    await NotificationService._configureAndroidAlarmChannel();
+  }
   await NotificationService.handleIncomingPayload(message.data);
 }
 
@@ -72,25 +82,31 @@ class NotificationService {
       DarwinNotificationCategory(
         _alarmCategory(copy),
         actions: [
-          DarwinNotificationAction.plain(kActionSnooze, copy.text('Snooze')),
+          DarwinNotificationAction.plain(
+            kActionSnooze,
+            copy.text('Snooze'),
+            options: {DarwinNotificationActionOption.authenticationRequired},
+          ),
           DarwinNotificationAction.plain(
             kActionDismiss,
             copy.text('Close Alarm'),
-            options: {DarwinNotificationActionOption.destructive},
+            options: {
+              DarwinNotificationActionOption.authenticationRequired,
+              DarwinNotificationActionOption.destructive,
+            },
           ),
         ],
         options: {DarwinNotificationCategoryOption.hiddenPreviewShowTitle},
       );
 
-  static Future<void> initialize() async {
-    if (_initialized) return;
-
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+  static Future<void> _initializeLocal() async {
+    const androidInit = AndroidInitializationSettings(_androidAlarmIcon);
 
     final iosInit = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
+      // The system permission prompt runs after the first app frame.
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
       notificationCategories: [
         _category(const AppStrings('en')),
         _category(const AppStrings('ar'))
@@ -111,59 +127,88 @@ class NotificationService {
       },
       onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
+  }
 
-    // Create dedicated high-importance Android alarm notification channel
-    final androidPlugin = _local.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    if (androidPlugin != null) {
-      final copy = await _localizedCopy();
-      await androidPlugin.requestNotificationsPermission();
-      await androidPlugin.createNotificationChannel(
-        AndroidNotificationChannel(
-          kAlarmChannelId,
-          copy.text(kAlarmChannelName),
-          description: copy.text(
-              'Urgent alerts from your home controller'),
-          importance: Importance.max,
-          playSound: true,
-          enableVibration: true,
-          vibrationPattern: Int64List.fromList([0, 700, 300, 700, 300, 1000]),
-          audioAttributesUsage: AudioAttributesUsage.alarm,
-        ),
-      );
+  static Future<void> initialize() async {
+    if (_initialized) return;
+    try {
+      await _initializeLocal();
+      await _configureAndroidAlarmChannel();
+    } on Exception catch (error) {
+      debugPrint('Local notification setup failed: ${error.runtimeType}');
     }
 
-    // Initialize Firebase Messaging gracefully (allows app to run in WebSocket-only mode before Firebase config is added)
+    // Keep controller access available if push notifications cannot initialize.
     try {
       await Firebase.initializeApp();
       _firebaseAvailable = true;
-
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-
-      final messaging = FirebaseMessaging.instance;
-      await messaging.requestPermission(
-        alert: true,
-        sound: true,
-        badge: true,
-        criticalAlert: true,
-      );
-
       FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-        await handleIncomingPayload(message.data);
         onAlarmPushReceived?.call(message.data);
+        await handleIncomingPayload(message.data);
       });
-    } catch (_) {
-      _firebaseAvailable = false;
+    } on Exception catch (error) {
+      debugPrint('Firebase notification setup failed: ${error.runtimeType}');
     }
-
     _initialized = true;
+  }
+
+  static Future<void> requestPermissions() async {
+    try {
+      if (Platform.isAndroid) {
+        await _local.resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()?.requestNotificationsPermission();
+      } else if (Platform.isIOS) {
+        await _local.resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin>()?.requestPermissions(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+      }
+    } on Exception catch (error) {
+      debugPrint('Notification permission request failed: ${error.runtimeType}');
+    }
+  }
+
+  static Future<void> _configureAndroidAlarmChannel() async {
+    final androidPlugin = _local.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    if (androidPlugin == null) return;
+    final copy = await _localizedCopy();
+    await androidPlugin.createNotificationChannel(
+      AndroidNotificationChannel(
+        kAlarmChannelId,
+        copy.text(kAlarmChannelName),
+        description: copy.text('Urgent alerts from your home controller'),
+        importance: Importance.max,
+        playSound: true,
+        enableVibration: true,
+        vibrationPattern: Int64List.fromList([0, 700, 300, 700, 300, 1000]),
+        audioAttributesUsage: AudioAttributesUsage.alarm,
+      ),
+    );
   }
 
   static Future<String?> getFcmToken() async {
     if (!_firebaseAvailable) return null;
     try {
-      return await FirebaseMessaging.instance.getToken();
-    } catch (_) {
+      final messaging = FirebaseMessaging.instance;
+      if (Platform.isIOS) {
+        // APNs registration can finish after the first controller connection.
+        var apnsToken = await messaging.getAPNSToken();
+        for (var attempt = 0; apnsToken == null && attempt < 8; attempt++) {
+          await Future<void>.delayed(const Duration(seconds: 1));
+          apnsToken = await messaging.getAPNSToken();
+        }
+        if (apnsToken == null) {
+          debugPrint('APNs token unavailable for notification registration.');
+          return null;
+        }
+      }
+      return await messaging.getToken();
+    } on Exception catch (error) {
+      debugPrint('Could not get a push token: ${error.runtimeType}');
       return null;
     }
   }
@@ -208,6 +253,7 @@ class NotificationService {
           .text('Urgent alerts from your home controller'),
       importance: Importance.max,
       priority: Priority.max,
+      icon: _androidAlarmIcon,
       category: AndroidNotificationCategory.alarm,
       fullScreenIntent: true,
       ongoing: true,
@@ -221,13 +267,13 @@ class NotificationService {
           kActionSnooze,
           copy.text('Snooze {0}m', [snoozeMinutes]),
           showsUserInterface: false,
-          cancelNotification: true,
+          cancelNotification: false,
         ),
         AndroidNotificationAction(
           kActionDismiss,
           copy.text('Close Alarm'),
           showsUserInterface: false,
-          cancelNotification: true,
+          cancelNotification: false,
         ),
       ],
     );
@@ -263,6 +309,7 @@ class NotificationService {
       copy.text(kAlarmChannelName),
       importance: Importance.defaultImportance,
       priority: Priority.defaultPriority,
+      icon: _androidAlarmIcon,
       ongoing: false,
       autoCancel: true,
       actions: <AndroidNotificationAction>[

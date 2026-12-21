@@ -1,6 +1,6 @@
 [project]
 name = "father-home-pi"
-version = "1.0.1"
+version = "1.0.2"
 description = "Raspberry Pi 2 GPIO 4-Relay, Sensor, and Alarm Server for Father System Home"
 requires-python = ">=3.9"
 dependencies = [

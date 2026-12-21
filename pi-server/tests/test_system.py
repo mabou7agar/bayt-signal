@@ -447,6 +447,18 @@ def test_aux_audio_alarm_synced_with_trigger_snooze_and_dismiss(tmp_path):
         client.post("/api/alarm/dismiss", json={"actor": "test"}, headers=HEADERS)
 
 
+def test_aux_volume_survives_controller_restart(tmp_path):
+    settings = make_test_settings(tmp_path)
+    with TestClient(create_app(settings)) as client:
+        response = client.patch("/api/aux-alarm", json={"volume_percent": 35}, headers=HEADERS)
+        assert response.status_code == 200
+        assert response.json()["volume_percent"] == 35
+        assert client.patch("/api/aux-alarm", json={"volume_percent": 101}, headers=HEADERS).status_code == 422
+
+    with TestClient(create_app(settings)) as client:
+        assert client.get("/api/aux-alarm", headers=HEADERS).json()["volume_percent"] == 35
+
+
 def test_hdmi_kiosk_ui_and_local_security_boundary(tmp_path):
     app = create_app(make_test_settings(tmp_path, require_cf=True))
     with TestClient(app) as client:

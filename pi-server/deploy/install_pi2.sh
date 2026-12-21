@@ -16,12 +16,14 @@ fi
 
 echo "==> Installing system dependencies..."
 sudo apt-get update
-sudo apt-get install -y python3 python3-venv python3-pip python3-gpiozero python3-rpi.gpio alsa-utils git curl ca-certificates
+sudo apt-get install -y python3 python3-venv python3-pip python3-gpiozero python3-rpi.gpio alsa-utils mpg123 git curl ca-certificates
 
 echo "==> Ensuring ${SERVICE_USER} is in gpio and audio groups (for Relay GPIO & 3.5mm AUX jack)..."
 sudo usermod -aG gpio,audio "${SERVICE_USER}" || true
-# Route Raspberry Pi 2 analog audio to 3.5mm AUX headphone jack (if bcm2835 legacy mixer is present)
-amixer cset numid=3 1 >/dev/null 2>&1 || true
+# Modern Raspberry Pi OS uses a separate Headphones card. Older images use a route control.
+if [[ ! -e /proc/asound/Headphones ]]; then
+  sudo amixer cset numid=3 1 >/dev/null 2>&1 || true
+fi
 
 echo "==> Copying backend to ${APP_DIR}..."
 SRC_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -70,7 +72,8 @@ EOF
 sudo chmod 0440 /etc/sudoers.d/father-home-network
 sudo sed "s|User=pi|User=${SERVICE_USER}|g" "${APP_DIR}/deploy/father-home.service" | sudo tee /etc/systemd/system/father-home.service > /dev/null
 sudo systemctl daemon-reload
-sudo systemctl enable --now father-home.service
+sudo systemctl enable father-home.service
+sudo systemctl restart father-home.service
 
 if [[ "${CONSOLE_KIOSK}" == false ]] && { [[ -d /etc/xdg/autostart ]] || command -v labwc >/dev/null; }; then
   echo "==> Configuring Raspberry Pi OS Desktop kiosk autostart..."

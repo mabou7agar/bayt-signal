@@ -1,0 +1,21 @@
+meta {
+  name: Set AUX alarm volume
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/api/aux-alarm
+  body: json
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "volume_percent": 75
+  }
+}
