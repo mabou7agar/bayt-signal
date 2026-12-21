@@ -12,14 +12,10 @@ import wave
 from typing import Optional
 
 from ..database import Database
-from .alsa_audio import resolve_audio_device, set_playback_volume
+from .alsa_audio import PI_HEADPHONES_DEVICE, resolve_audio_device, set_playback_volume
 
 logger = logging.getLogger(__name__)
 _VOLUME_SETTING = "aux_alarm_volume"
-
-
-class AuxVolumeUnavailable(RuntimeError):
-    pass
 
 
 def generate_siren_wav(output_path: str, duration_seconds: float = 2.4, sample_rate: int = 22050) -> str:
@@ -148,22 +144,22 @@ class AuxAudioAlarmService:
         enabled: Optional[bool] = None,
         volume_percent: Optional[int] = None,
         audio_device: Optional[str] = None,
-    ) -> dict:
+    ) -> bool:
         async with self._lock:
             device_override = audio_device.strip() if audio_device else ""
             device = resolve_audio_device(device_override) if device_override else self._audio_device
             volume = self._volume_percent if volume_percent is None else max(0, min(100, volume_percent))
+            if enabled is not None:
+                self._enabled = bool(enabled)
             if volume_percent is not None or device_override:
                 applied = await self._apply_volume(device, volume)
-                if volume_percent is not None and not applied:
-                    raise AuxVolumeUnavailable("Could not adjust volume on the selected AUX audio output")
+                if volume_percent is not None and device == PI_HEADPHONES_DEVICE and not applied:
+                    return False
             if volume_percent is not None and self._db is not None:
                 self._db.set_setting(_VOLUME_SETTING, str(volume))
             self._audio_device = device
             self._volume_percent = volume
-            if enabled is not None:
-                self._enabled = bool(enabled)
-            return self.get_status()
+            return True
 
     async def _apply_volume(self, device: str, volume: int) -> bool:
         if self._dry_run or platform.system() != "Linux":
@@ -233,6 +229,8 @@ class AuxAudioAlarmService:
             return {"played": True, "dry_run": True, "sound_file": os.path.basename(sound_file)}
 
         async with self._lock:
+            if self._is_playing:
+                return {"played": False, "dry_run": False, "error": "The AUX siren is already playing"}
             cmd = self._resolve_player_command(sound_file)
             if not cmd:
                 return {"played": False, "dry_run": False, "error": "No player for the configured AUX output"}
@@ -243,9 +241,10 @@ class AuxAudioAlarmService:
                 cmd,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                timeout=30,
                 check=False,
             )
-        except OSError:
+        except (OSError, subprocess.TimeoutExpired):
             return {"played": False, "dry_run": False, "error": "AUX test playback failed"}
         if result.returncode != 0:
             return {"played": False, "dry_run": False, "error": "The audio player could not play the AUX tone"}

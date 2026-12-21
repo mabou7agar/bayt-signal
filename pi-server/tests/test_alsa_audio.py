@@ -61,7 +61,26 @@ def test_pi_default_selects_the_analog_card(monkeypatch, configured):
 def test_unavailable_volume_keeps_the_previous_setting(monkeypatch, tmp_path):
     monkeypatch.setattr(alsa_audio.platform, "system", lambda: "Linux")
     monkeypatch.setattr(audio_alarm_service, "set_playback_volume", lambda *_: False)
-    alarm = audio_alarm_service.AuxAudioAlarmService(volume_percent=90, data_dir=str(tmp_path))
-    with pytest.raises(audio_alarm_service.AuxVolumeUnavailable):
-        asyncio.run(alarm.configure(volume_percent=35))
+    alarm = audio_alarm_service.AuxAudioAlarmService(
+        audio_device="sysdefault:CARD=Headphones", volume_percent=90, data_dir=str(tmp_path),
+    )
+    assert not asyncio.run(alarm.configure(volume_percent=35, enabled=False))
     assert alarm.volume_percent == 90
+    assert alarm.enabled is False
+
+
+def test_legacy_default_without_the_pi_headphones_card(monkeypatch):
+    monkeypatch.setattr(alsa_audio.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(alsa_audio, "Path", lambda _: SimpleNamespace(exists=lambda: False))
+    assert alsa_audio.resolve_audio_device("default") == "default"
+
+
+def test_mp3_player_uses_the_selected_alsa_device(monkeypatch, tmp_path):
+    monkeypatch.setattr(alsa_audio.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(alsa_audio.shutil, "which", lambda binary: binary if binary == "mpg123" else None)
+    alarm = audio_alarm_service.AuxAudioAlarmService(
+        audio_device="sysdefault:CARD=Headphones", data_dir=str(tmp_path),
+    )
+    assert alarm._resolve_player_command("test.mp3") == [
+        "mpg123", "-q", "-o", "alsa", "-a", "sysdefault:CARD=Headphones", "test.mp3",
+    ]

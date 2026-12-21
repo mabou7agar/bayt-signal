@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
+PI_HEADPHONES_DEVICE = "sysdefault:CARD=Headphones"
 
 
 def resolve_audio_device(device: str) -> str:
@@ -14,7 +15,7 @@ def resolve_audio_device(device: str) -> str:
     if device not in {"auto", "default"}:
         return device
     if platform.system() == "Linux" and Path("/proc/asound/Headphones").exists():
-        return "sysdefault:CARD=Headphones"
+        return PI_HEADPHONES_DEVICE
     return "default"
 
 

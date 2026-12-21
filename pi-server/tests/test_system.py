@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.hardware.gpio_pi import RaspberryPiHardwareDriver
 from app.main import create_app
+from app.services import audio_alarm_service
 
 
 def make_test_settings(tmp_path, require_cf: bool = False) -> Settings:
@@ -457,6 +458,28 @@ def test_aux_volume_survives_controller_restart(tmp_path):
 
     with TestClient(create_app(settings)) as client:
         assert client.get("/api/aux-alarm", headers=HEADERS).json()["volume_percent"] == 35
+
+
+@pytest.mark.parametrize(("device", "expected_code", "saved_volume"), [
+    ("sysdefault:CARD=Headphones", 503, 90),
+    ("plughw:CARD=USB", 200, 35),
+])
+def test_unavailable_aux_mixer_preserves_device_behavior(
+    tmp_path, monkeypatch, device, expected_code, saved_volume
+):
+    monkeypatch.setattr(audio_alarm_service.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(audio_alarm_service, "set_playback_volume", lambda *_: False)
+    settings = make_test_settings(tmp_path).model_copy(
+        update={"aux_audio_device": device, "aux_alarm_dry_run": False}
+    )
+    with TestClient(create_app(settings)) as client:
+        response = client.patch(
+            "/api/aux-alarm", json={"volume_percent": 35, "enabled": False}, headers=HEADERS,
+        )
+        assert response.status_code == expected_code
+        result = client.get("/api/aux-alarm", headers=HEADERS).json()
+        assert result["volume_percent"] == saved_volume
+        assert result["enabled"] is False
 
 
 def test_hdmi_kiosk_ui_and_local_security_boundary(tmp_path):

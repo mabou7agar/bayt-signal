@@ -55,7 +55,7 @@ from .services.pairing import PAIRED_DEVICE, PAIRING_TRANSPORT, PairingService
 from .services.paired_access import allows_sensor_fields
 from .services.pairing_transport import PairingListener
 from .services.alarm_service import AlarmService
-from .services.audio_alarm_service import AuxAudioAlarmService, AuxVolumeUnavailable
+from .services.audio_alarm_service import AuxAudioAlarmService
 from .services.dvr_config_service import DvrConfigService, DvrRelayUnavailable
 from .services.fcm_service import FCMService
 from .services.network_service import NetworkSetupService
@@ -412,14 +412,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     )
     async def update_aux_alarm(body: AuxAlarmConfigUpdate) -> AuxAlarmStatus:
         rt = get_runtime()
-        try:
-            await rt.aux_audio_service.configure(
-                enabled=body.enabled,
-                volume_percent=body.volume_percent,
-                audio_device=body.audio_device,
-            )
-        except AuxVolumeUnavailable as exc:
-            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        volume_saved = await rt.aux_audio_service.configure(
+            enabled=body.enabled,
+            volume_percent=body.volume_percent,
+            audio_device=body.audio_device,
+        )
         # Immediately stop/start AUX speaker if an alarm is currently ringing
         if rt.alarm_service.get_state().phase == AlarmPhase.TRIGGERED:
             if rt.aux_audio_service.enabled:
@@ -438,6 +435,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             ),
         )
         await rt.broadcast_snapshot("state_update")
+        if not volume_saved:
+            raise HTTPException(status_code=503, detail="Could not adjust volume on the Pi Headphones output")
         return AuxAlarmStatus(**rt.aux_audio_service.get_status())
 
     @app.post(
